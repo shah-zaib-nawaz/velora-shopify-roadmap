@@ -3,6 +3,8 @@ const COMPLETED_KEY = 'velora_completed_days_v1';
 const CHECKLIST_KEY = 'velora_checklist_v1';
 const BOOKMARKS_KEY = 'velora_bookmarks_v1';
 const NOTES_KEY = 'velora_daily_notes_v1';
+const PLAYGROUND_KEY = 'velora_playground_v2';
+const LAST_DAY_KEY = 'velora_last_visited_v1';
 const THEME_KEY = 'velora-color-scheme';
 
 let currentDayNum = 1;
@@ -520,6 +522,7 @@ function openCatalogModal() {
 function selectDay(dayNum) {
   const dayObj = allDays.find((d) => d.day === dayNum) || allDays[0];
   currentDayNum = dayObj.day;
+  try { localStorage.setItem(LAST_DAY_KEY, String(dayObj.day)); } catch {}
   window.location.hash = `day-${dayObj.day}`;
 
   const phaseObj = DATA.phases.find((p) => p.id === dayObj.phase);
@@ -651,8 +654,19 @@ searchInput.addEventListener('input', () => {
     return;
   }
   const hits = allDays
-    .filter((d) => `day ${d.day} ${d.title} ${d.markdown}`.toLowerCase().includes(q))
-    .slice(0, 12);
+    .map((d) => {
+      const titleLow = d.title.toLowerCase();
+      const bodyLow = d.markdown.toLowerCase();
+      let score = 0;
+      if (`day ${d.day}` === q) score += 100;
+      if (titleLow.includes(q)) score += 50;
+      if (bodyLow.includes(q)) score += 10;
+      return { d, score };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || a.d.day - b.d.day)
+    .slice(0, 50)
+    .map((x) => x.d);
 
   searchResults.innerHTML = '';
   if (hits.length === 0) {
@@ -695,18 +709,95 @@ document.getElementById('complete-day-btn').addEventListener('click', () => {
   selectDay(currentDayNum);
 });
 
-/* Continue Learning & Live Code Playground */
+/* Continue Learning (resumes last visited day, or first incomplete day) */
 document.getElementById('continue-btn')?.addEventListener('click', () => {
-  const next = allDays.find((d) => !completedDays.has(d.day)) || allDays[0];
-  selectDay(next.day);
+  let targetDay = null;
+  try {
+    const saved = Number(localStorage.getItem(LAST_DAY_KEY));
+    if (saved >= 1 && saved <= DATA.totalDays) targetDay = saved;
+  } catch {}
+  if (!targetDay) {
+    targetDay = (allDays.find((d) => !completedDays.has(d.day)) || allDays[0]).day;
+  }
+  selectDay(targetDay);
 });
+
+/* Watch VELORA Grow — 12-Milestone Visual Project Journey */
+const MILESTONES = [
+  { id: '01', title: 'Basic HTML Storefront', day: 8, result: 'Semantic HTML5 homepage, header, hero, and footer' },
+  { id: '02', title: 'Responsive Fashion Website', day: 14, result: 'CSS Grid, Container Queries, mobile drawer, 375px–1440px' },
+  { id: '03', title: 'Interactive JavaScript Store', day: 21, result: 'ES Modules, Web Components, filters & localStorage cart' },
+  { id: '04', title: 'Shopify Development Store', day: 7, result: '30 VELORA products, 5 collections, Horizon, test order' },
+  { id: '05', title: 'Customized Horizon Theme', day: 42, result: '10 editable sections, /blocks theme blocks, Metaobjects' },
+  { id: '06', title: 'Advanced Product Page', day: 56, result: 'Swatches, size pills, <dialog> size guide, sticky ATC, FBT' },
+  { id: '07', title: 'AJAX Cart & Filtering', day: 77, result: 'Zero-reload cart drawer, Section Rendering API, $100 free-shipping bar' },
+  { id: '08', title: 'Automated Ecommerce Workflows', day: 112, result: 'Web Pixels, Klaviyo flows, Shopify Flow & 6 n8n automations' },
+  { id: '09', title: 'Custom Embedded Shopify App', day: 140, result: 'React Router v7+, Polaris Web Components, GraphQL 2026-10, Wasm Functions' },
+  { id: '10', title: 'Inventory Management & WMS', day: 154, result: 'Bulk Operations, HMAC idempotent webhooks, queue & WooCommerce migration' },
+  { id: '11', title: 'AI Shopping & Merchant Assistant', day: 175, result: 'Gemini/OpenAI RAG, grounded stock/prices, Storefront MCP' },
+  { id: '12', title: 'Finished Portfolio Case Study', day: 182, result: '7 case studies + demo videos live on shahzaibnawaz.dev' },
+];
+
+document.getElementById('grow-btn')?.addEventListener('click', () => {
+  const article = document.getElementById('lesson-article');
+  article.innerHTML = '';
+  const header = document.createElement('header');
+  header.className = 'lesson-header';
+  const h1 = document.createElement('h1');
+  h1.textContent = 'Watch VELORA Grow — 12-Milestone Project Journey';
+  const sub = document.createElement('p');
+  sub.textContent = 'See how VELORA evolves from a static HTML page on Day 8 into a full AI-powered Shopify ecosystem by Day 182.';
+  header.append(h1, sub);
+  article.appendChild(header);
+
+  const grid = document.createElement('div');
+  grid.className = 'dashboard-grid';
+  for (const m of MILESTONES) {
+    const card = document.createElement('div');
+    card.className = 'phase-card';
+    const top = document.createElement('div');
+    top.className = 'phase-card-top';
+    top.textContent = `Milestone ${m.id} · Day ${m.day}`;
+    const h3 = document.createElement('h3');
+    h3.textContent = m.title;
+    const p = document.createElement('p');
+    p.className = 'phase-service';
+    p.textContent = m.result;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'phase-card-btn';
+    btn.textContent = `Open Day ${m.day} →`;
+    btn.addEventListener('click', () => selectDay(m.day));
+    card.append(top, h3, p, btn);
+    grid.appendChild(card);
+  }
+  article.appendChild(grid);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+function extractStarterFromDay(dayObj) {
+  const blocks = [...dayObj.markdown.matchAll(/```(html|css|js|javascript|liquid)\n([\s\S]*?)```/gi)];
+  const html = blocks.find((b) => /html|liquid/i.test(b[1]))?.[2]?.trim()
+    || `<div class="card">\n  <h2>Day ${dayObj.day}: ${dayObj.title}</h2>\n  <p>Edit this starter and see live results.</p>\n  <button id="btn">Test Action</button>\n</div>`;
+  const css = blocks.find((b) => /css/i.test(b[1]))?.[2]?.trim()
+    || 'body { font-family: system-ui; padding: 20px; background: #f6f4ef; }\n.card { background: #fff; padding: 18px; border-radius: 10px; border: 1px solid #e0dbd0; }\nbutton { background: #008060; color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; }';
+  const js = blocks.find((b) => /js|javascript/i.test(b[1]))?.[2]?.trim()
+    || `document.getElementById("btn")?.addEventListener("click", () => alert("Day ${dayObj.day} tested!"));`;
+  return { html, css, js };
+}
 
 function openPlaygroundModal() {
   const extraModal = document.getElementById('extra-modal');
   const extraTitle = document.getElementById('extra-modal-title');
   const extraBody = document.getElementById('extra-modal-body');
+  const dayObj = allDays.find((d) => d.day === currentDayNum) || allDays[0];
+  const starter = extractStarterFromDay(dayObj);
 
-  extraTitle.textContent = 'VELORA Live Code Playground (HTML / CSS / JS)';
+  let savedMap = {};
+  try { savedMap = JSON.parse(localStorage.getItem(PLAYGROUND_KEY) || '{}'); } catch {}
+  const saved = savedMap[dayObj.day] || starter;
+
+  extraTitle.textContent = `Code Playground — Day ${dayObj.day}: ${dayObj.title}`;
   extraBody.innerHTML = '';
 
   const grid = document.createElement('div');
@@ -716,19 +807,19 @@ function openPlaygroundModal() {
   editors.className = 'playground-editors';
 
   const htmlLbl = document.createElement('label');
-  htmlLbl.textContent = 'HTML';
+  htmlLbl.textContent = 'HTML / Liquid';
   const htmlBox = document.createElement('textarea');
-  htmlBox.value = '<div class="card">\n  <h2>VELORA Oversized Tee</h2>\n  <p>$38.00 · 280gsm Organic Cotton</p>\n  <button id="btn">Add to Bag</button>\n</div>';
+  htmlBox.value = saved.html;
 
   const cssLbl = document.createElement('label');
   cssLbl.textContent = 'CSS';
   const cssBox = document.createElement('textarea');
-  cssBox.value = 'body { font-family: system-ui; padding: 20px; background: #f6f4ef; }\n.card { background: #fff; padding: 18px; border-radius: 10px; border: 1px solid #e0dbd0; }\nbutton { background: #111; color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; }';
+  cssBox.value = saved.css;
 
   const jsLbl = document.createElement('label');
   jsLbl.textContent = 'JavaScript';
   const jsBox = document.createElement('textarea');
-  jsBox.value = 'document.getElementById("btn").addEventListener("click", () => alert("Added to VELORA Bag!"));';
+  jsBox.value = saved.js;
 
   editors.append(htmlLbl, htmlBox, cssLbl, cssBox, jsLbl, jsBox);
 
@@ -750,13 +841,34 @@ function openPlaygroundModal() {
     toolbar.appendChild(b);
   }
 
+  const resetBtn = document.createElement('button');
+  resetBtn.type = 'button';
+  resetBtn.className = 'pill-btn';
+  resetBtn.textContent = 'Reset to Starter';
+  resetBtn.addEventListener('click', () => {
+    htmlBox.value = starter.html;
+    cssBox.value = starter.css;
+    jsBox.value = starter.js;
+    savePlayground();
+    runPreview();
+  });
+  toolbar.appendChild(resetBtn);
+
+  function savePlayground() {
+    try {
+      const latest = JSON.parse(localStorage.getItem(PLAYGROUND_KEY) || '{}');
+      latest[dayObj.day] = { html: htmlBox.value, css: cssBox.value, js: jsBox.value };
+      localStorage.setItem(PLAYGROUND_KEY, JSON.stringify(latest));
+    } catch {}
+  }
+
   function runPreview() {
     frame.srcdoc = `<!doctype html><html><head><style>${cssBox.value}</style></head><body>${htmlBox.value}<script>${jsBox.value}<\/script></body></html>`;
   }
 
-  htmlBox.addEventListener('input', runPreview);
-  cssBox.addEventListener('input', runPreview);
-  jsBox.addEventListener('input', runPreview);
+  htmlBox.addEventListener('input', () => { savePlayground(); runPreview(); });
+  cssBox.addEventListener('input', () => { savePlayground(); runPreview(); });
+  jsBox.addEventListener('input', () => { savePlayground(); runPreview(); });
   runPreview();
 
   previewWrap.append(toolbar, frame);
@@ -855,19 +967,31 @@ mobileNavMount.before(mobileQuick);
 const hashMatch = window.location.hash.match(/^#day-(\d+)$/);
 selectDay(hashMatch ? Number(hashMatch[1]) : 1);
 
-/* Export / Import Progress JSON Backup */
+/* Export / Import Progress JSON Backup (v2: includes bookmarks, playground, lastVisitedDay + validation) */
+function setBackupStatus(msg, type = '') {
+  const el = document.getElementById('backup-status');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `backup-status ${type}`.trim();
+}
+
 document.getElementById('export-btn')?.addEventListener('click', () => {
   const backup = {
+    version: 2,
     exportedAt: new Date().toISOString(),
+    lastVisitedDay: currentDayNum,
     completedDays: [...completedDays],
     checkedItems: [...checkedItems],
+    bookmarkedDays: [...bookmarkedDays],
     notes: JSON.parse(localStorage.getItem(NOTES_KEY) || '{}'),
+    playgroundCode: JSON.parse(localStorage.getItem(PLAYGROUND_KEY) || '{}'),
   };
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `velora-progress-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
+  setBackupStatus('✓ Full backup exported', 'ok');
 });
 
 const importFile = document.getElementById('import-file');
@@ -877,17 +1001,33 @@ importFile?.addEventListener('change', async () => {
   if (!file) return;
   try {
     const data = JSON.parse(await file.text());
-    if (Array.isArray(data.completedDays)) {
-      completedDays = new Set(data.completedDays);
-      saveSet(COMPLETED_KEY, completedDays);
+    if (!data || typeof data !== 'object' || !Array.isArray(data.completedDays)) {
+      throw new Error('Invalid backup format: missing completedDays array.');
     }
+    completedDays = new Set(data.completedDays);
+    saveSet(COMPLETED_KEY, completedDays);
     if (Array.isArray(data.checkedItems)) {
       checkedItems = new Set(data.checkedItems);
       saveSet(CHECKLIST_KEY, checkedItems);
     }
+    if (Array.isArray(data.bookmarkedDays)) {
+      bookmarkedDays = new Set(data.bookmarkedDays);
+      saveSet(BOOKMARKS_KEY, bookmarkedDays);
+    }
     if (data.notes && typeof data.notes === 'object') {
       localStorage.setItem(NOTES_KEY, JSON.stringify(data.notes));
     }
-    selectDay(currentDayNum);
-  } catch {}
+    if (data.playgroundCode && typeof data.playgroundCode === 'object') {
+      localStorage.setItem(PLAYGROUND_KEY, JSON.stringify(data.playgroundCode));
+    }
+    if (typeof data.lastVisitedDay === 'number') {
+      localStorage.setItem(LAST_DAY_KEY, String(data.lastVisitedDay));
+    }
+    selectDay(data.lastVisitedDay || currentDayNum);
+    setBackupStatus('✓ Backup restored successfully', 'ok');
+  } catch (err) {
+    setBackupStatus(`✗ Import failed: ${err.message}`, 'error');
+  } finally {
+    importFile.value = '';
+  }
 });

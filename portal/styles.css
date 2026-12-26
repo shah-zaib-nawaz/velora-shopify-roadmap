@@ -7,9 +7,9 @@
   --border: light-dark(#e0dbd0, #2a2e39);
   --text: light-dark(#151515, #f1f2f4);
   --muted: light-dark(#5f5c55, #9aa1b2);
-  --accent: light-dark(#18181b, #e8c476);
-  --accent-text: light-dark(#ffffff, #111111);
-  --success: light-dark(#15803d, #4ade80);
+  --accent: light-dark(#008060, #00a47c);
+  --accent-text: light-dark(#ffffff, #091310);
+  --success: light-dark(#008060, #34d399);
   --code-bg: #12141a;
   --code-text: #e6edf3;
 
@@ -644,10 +644,23 @@ body {
   font-size: 0.9rem;
   resize: vertical;
 }
-.notes-status {
-  margin-top: 0.35rem;
-  font-size: 0.75rem;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.backup-status {
+  margin-top: 0.4rem;
+  font-size: 0.74rem;
   color: var(--muted);
+}
+.backup-status.error {
+  color: #ef4444;
+}
+.backup-status.ok {
+  color: var(--success);
 }
 
 /* Bookmark Button */
