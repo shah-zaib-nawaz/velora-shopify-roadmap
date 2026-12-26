@@ -70,6 +70,7 @@ const extras = {
   setup: fs.readFileSync(path.join(ROOT, 'guidebook', '00-Zero-to-Setup-Windows-Guide.md'), 'utf8'),
   troubleshooting: fs.readFileSync(path.join(ROOT, 'guidebook', '00-Beginner-Troubleshooting-Guide.md'), 'utf8'),
   freelance: fs.readFileSync(path.join(ROOT, 'guidebook', '00-Freelance-and-Interview-Playbook.md'), 'utf8'),
+  clients: fs.readFileSync(path.join(ROOT, 'guidebook', '00-Client-Simulations-12-Projects.md'), 'utf8'),
   cheatsheet: fs.readFileSync(path.join(ROOT, 'CHEATSHEET-2026.md'), 'utf8'),
 };
 

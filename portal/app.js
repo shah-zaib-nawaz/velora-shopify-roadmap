@@ -1,3 +1,5 @@
+import { renderStoreLab } from './store-sim.js';
+
 const DATA = window.VELORA_CURRICULUM;
 const COMPLETED_KEY = 'velora_completed_days_v1';
 const CHECKLIST_KEY = 'velora_checklist_v1';
@@ -224,6 +226,21 @@ function renderMarkdownInto(container, md, dayNum) {
     const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
     if (hMatch) {
       const level = Math.min(4, Math.max(2, hMatch[1].length));
+      if (level === 4 && /^0\.\s+4-Hour Daily Schedule/i.test(hMatch[2])) {
+        const det = document.createElement('details');
+        det.className = 'schedule-collapse';
+        const sum = document.createElement('summary');
+        sum.textContent = '0. 4-Hour Daily Schedule & Files Needed (Click to expand)';
+        det.appendChild(sum);
+        currentContainer.appendChild(det);
+        detailsStack.push(currentContainer);
+        currentContainer = det;
+        i++;
+        continue;
+      }
+      if (level === 4 && detailsStack.length > 0 && currentContainer.classList?.contains('schedule-collapse')) {
+        currentContainer = detailsStack.pop() || container;
+      }
       const h = document.createElement(`h${level}`);
       if (level === 4) {
         h.id = hMatch[2].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -880,6 +897,27 @@ function openPlaygroundModal() {
 
 document.getElementById('playground-btn')?.addEventListener('click', openPlaygroundModal);
 
+/* My Store Lab & Dropdown Menus */
+document.getElementById('store-lab-btn')?.addEventListener('click', () => {
+  renderStoreLab(document.getElementById('lesson-article'), DATA.products || []);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+document.querySelectorAll('.nav-dropdown').forEach((wrap) => {
+  const trigger = wrap.querySelector('.dropdown-trigger');
+  const menu = wrap.querySelector('.dropdown-menu');
+  trigger?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = !menu.hidden;
+    document.querySelectorAll('.dropdown-menu').forEach((m) => (m.hidden = true));
+    menu.hidden = isOpen;
+    trigger.setAttribute('aria-expanded', String(!isOpen));
+  });
+});
+document.addEventListener('click', () => {
+  document.querySelectorAll('.dropdown-menu').forEach((m) => (m.hidden = true));
+});
+
 /* Dashboard & Catalog triggers */
 document.getElementById('dashboard-btn').addEventListener('click', showDashboard);
 document.getElementById('catalog-btn').addEventListener('click', openCatalogModal);
@@ -916,6 +954,7 @@ const extraTitles = {
   cheatsheet: '2026 Quick Reference Cheatsheet',
   troubleshooting: 'Beginner Troubleshooting & Error Dictionary',
   freelance: 'Freelance, Outreach & Interview Playbook',
+  clients: '12 Real Client Simulation Assignments',
 };
 
 function openExtraModal(key) {

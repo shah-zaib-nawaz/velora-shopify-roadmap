@@ -39,8 +39,11 @@
   4. **Checkout Initiated:** 40 enter their shipping address.  
   5. **Purchase:** 20 actually pay and see the Order Confirmation page.  
   Every time we make a page faster, clearer, or easier to use on mobile, fewer people drop out of the funnel.
-- **Shopify Partner Account & Development Store:**  
-  Normally, Shopify charges a monthly subscription fee. A **Shopify Partner** account is 100% free for developers, designers, and agencies. Inside it, you can create unlimited **Development Stores** — real, full-featured Shopify stores for building and testing, without paying a monthly bill until you hand the store over to a paying client.
+- **Shopify Partner Account & Dev Dashboard (2026 Store Types):**  
+  Normally, Shopify charges a monthly subscription fee. A **Shopify Partner** account (`partners.shopify.com`) is 100% free for developers and agencies. In Shopify's modern **Dev Dashboard**, stores are organized into three clear types:
+  1. **Dev Stores:** Free sandbox stores used exclusively for building and testing themes or apps (cannot be transferred to clients).
+  2. **Client Transfer Stores:** Used when building a real store on behalf of a client—you configure it, then transfer ownership via the Dev Dashboard when ready to launch (and retain collaborator access).
+  3. **Collaborations:** Existing merchant-owned stores where you were granted collaborator access for maintenance or custom work.
 
 **Key Terms Glossary:**
 - **E-Commerce:** Buying and selling goods or services online.
@@ -64,21 +67,19 @@ Imagine opening a physical clothing boutique: your **Shopify Partner** account i
 Here is the exact click-by-click path inside Shopify Partners and Admin today:
 ```text
 1. Browser -> https://partners.shopify.com -> Click "Join now" (Free)
-2. Complete Partner profile -> Open Partner Dashboard
-3. Left sidebar -> Click "Stores" -> Click "Add store" -> Select "Create development store"
-4. Development store use: Select "Create a store to test and build"
+2. Open the Dev Dashboard from your Partner account
+3. Left sidebar -> Click "Stores" -> Click "Create store"
+4. Store type: Select "Dev store" (for app/theme testing; choose "Client transfer store" only when building for a real client handoff)
 5. Store name: velora-fashion-dev (URL becomes velora-fashion-dev.myshopify.com)
    (If taken, append your initials, e.g., velora-fashion-dev-ak)
-6. Build version: "Current release" (default)
-7. Data and configurations: Select "Start with an empty store"
-   (We will build our own clean 30-product VELORA fashion catalog)
-8. Click "Create development store" -> Wait ~15 seconds
-9. Inside Shopify Admin -> Left sidebar bottom: "Settings" -> "Store details"
+6. Data & configuration: Start with an empty store (we will build our own 30-product VELORA catalog)
+7. Click "Create store" -> Wait ~15 seconds
+8. Inside Shopify Admin -> Left sidebar bottom: "Settings" -> "Store details"
    - Store name: VELORA
    - Store currency: USD ($) (or your target market currency)
    - Time zone: Your local time zone
    - Click "Save"
-10. Online Store -> Preferences -> Password protection:
+9. Online Store -> Preferences -> Password protection:
    - Copy your storefront password so you can preview your live site
 ```
 
@@ -94,11 +95,10 @@ Here is the exact click-by-click path inside Shopify Partners and Admin today:
 - **Step 10 (`Online Store → Preferences`):** Development stores are password-protected by default so unfinished sites stay private; saving this password lets you preview the storefront in any browser.
 
 #### 3. Step-by-Step Build in VELORA + Expected Output
-1. Open your browser and go to `https://partners.shopify.com`. Click **Join now**, sign up for a free **Shopify Partner** account using your real email, and verify your email address.
-2. Once inside the Partner Dashboard, click **Stores** in the left sidebar, then click **Add store → Create development store**.
-3. Under **Development store use**, select **"Create a store to test and build"**.
-4. Enter **Store name**: `velora-fashion-dev` (or `velora-fashion-dev-yourinitials` if taken), select your country/region, keep **Build version** on **Current release**, and under **Data and configurations** choose **Start with an empty store**.
-5. Click **Create development store** and wait ~15 seconds for Shopify to provision your Admin.
+1. Open your browser and go to `https://partners.shopify.com`. Click **Join now**, sign up for a free **Shopify Partner** account using your real email, and open the **Dev Dashboard**.
+2. In the **Dev Dashboard** left sidebar, click **Stores → Create store**, and choose **Dev store** (note: use **Client transfer store** when building a real store to transfer to a client).
+3. Enter **Store name**: `velora-fashion-dev` (or `velora-fashion-dev-yourinitials` if taken), select your country/region, and start with an empty store.
+4. Click **Create store** and wait ~15 seconds for Shopify to provision your Admin.
 6. In the **Shopify Admin** (`admin.shopify.com`), click through every main item in the left sidebar—**Home, Orders, Products, Customers, Content, Analytics, Marketing, Discounts, Online Store, Settings**—to build a mental map of where everything lives.
 7. Click **Settings** (bottom-left) → **Store details**:
    - Click the pencil/edit icon next to **Store name** and set it to `VELORA`.

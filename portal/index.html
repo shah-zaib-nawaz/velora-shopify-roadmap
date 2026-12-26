@@ -43,21 +43,36 @@
       <div id="search-results" class="search-results" hidden role="listbox" aria-label="Search results"></div>
     </div>
 
-    <div class="topbar-actions">
-      <button type="button" id="continue-btn" class="pill-btn">Continue Learning</button>
-      <button type="button" id="grow-btn" class="pill-btn">Watch VELORA Grow</button>
-      <button type="button" id="playground-btn" class="pill-btn">Code Playground</button>
-      <button type="button" id="dashboard-btn" class="pill-btn">12-Phase Dashboard</button>
-      <button type="button" id="catalog-btn" class="pill-btn">30 Products</button>
-      <button type="button" class="pill-btn" data-extra="setup">Windows Setup</button>
-      <button type="button" class="pill-btn" data-extra="cheatsheet">2026 Cheatsheet</button>
-      <button type="button" class="pill-btn" data-extra="troubleshooting">Troubleshooting</button>
-      <button type="button" class="pill-btn" data-extra="freelance">Freelance &amp; Jobs</button>
+    <nav class="topbar-actions" aria-label="Primary navigation">
+      <button type="button" id="continue-btn" class="pill-btn primary-pill">Continue</button>
+      <button type="button" id="store-lab-btn" class="pill-btn">My Store Lab</button>
+      <button type="button" id="playground-btn" class="pill-btn">Code Lab</button>
+
+      <div class="nav-dropdown">
+        <button type="button" class="pill-btn dropdown-trigger" aria-expanded="false">Projects ▾</button>
+        <div class="dropdown-menu" hidden>
+          <button type="button" id="dashboard-btn" class="dropdown-item">12-Phase Dashboard</button>
+          <button type="button" id="grow-btn" class="dropdown-item">Watch VELORA Grow</button>
+          <button type="button" class="dropdown-item" data-extra="clients">12 Client Simulations</button>
+        </div>
+      </div>
+
+      <div class="nav-dropdown">
+        <button type="button" class="pill-btn dropdown-trigger" aria-expanded="false">Resources ▾</button>
+        <div class="dropdown-menu" hidden>
+          <button type="button" id="catalog-btn" class="dropdown-item">30 Products &amp; Prompts</button>
+          <button type="button" class="dropdown-item" data-extra="setup">Windows Setup</button>
+          <button type="button" class="dropdown-item" data-extra="cheatsheet">2026 Cheatsheet</button>
+          <button type="button" class="dropdown-item" data-extra="troubleshooting">Troubleshooting</button>
+          <button type="button" class="dropdown-item" data-extra="freelance">Freelance &amp; Jobs</button>
+        </div>
+      </div>
+
       <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle color theme">
         <span class="theme-label-dark">☀</span>
         <span class="theme-label-light">☾</span>
       </button>
-    </div>
+    </nav>
   </header>
 
   <div class="app-shell">
