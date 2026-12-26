@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem('velora-color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>VELORA Academy — AI Shopify Full-Stack Roadmap (2026–2027)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#lesson-main">Skip to lesson content</a>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Open curriculum menu">
+        ☰
+      </button>
+      <a href="#day-1" class="brand" id="brand-home">
+        <span class="brand-mark">V</span>
+        <span class="brand-text">
+          <strong>VELORA</strong>
+          <small>AI Shopify Full-Stack Academy</small>
+        </span>
+      </a>
+    </div>
+
+    <div class="topbar-search">
+      <label class="visually-hidden" for="search-input">Search 182 days</label>
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Search 182 days (e.g. Liquid, Horizon, GraphQL, RAG)..."
+        autocomplete="off"
+      />
+      <div id="search-results" class="search-results" hidden role="listbox" aria-label="Search results"></div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="timer-widget" id="timer-widget" aria-label="4-Hour Daily Block Timer">
+        <span class="timer-label" id="timer-label">Learn</span>
+        <strong class="timer-display" id="timer-display">40:00</strong>
+        <button type="button" id="timer-toggle" class="icon-btn" aria-label="Start or pause timer">▶</button>
+        <button type="button" id="timer-next" class="icon-btn" aria-label="Next study block">⏭</button>
+      </div>
+      <button type="button" id="dashboard-btn" class="pill-btn">12-Phase Dashboard</button>
+      <button type="button" id="catalog-btn" class="pill-btn">30 Products</button>
+      <button type="button" class="pill-btn" data-extra="setup">Windows Setup</button>
+      <button type="button" class="pill-btn" data-extra="cheatsheet">2026 Cheatsheet</button>
+      <button type="button" class="pill-btn" data-extra="troubleshooting">Troubleshooting</button>
+      <button type="button" class="pill-btn" data-extra="freelance">Freelance &amp; Jobs</button>
+      <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle color theme">
+        <span class="theme-label-dark">☀</span>
+        <span class="theme-label-light">☾</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="desktop-sidebar" aria-label="Curriculum navigation">
+      <div class="progress-card">
+        <div class="progress-top">
+          <span>Overall Progress</span>
+          <strong id="progress-pct">0%</strong>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-sub" id="progress-sub">0 of 182 days completed</div>
+        <div class="backup-row">
+          <button type="button" id="export-btn" class="backup-btn">Export Backup</button>
+          <button type="button" id="import-btn" class="backup-btn">Import</button>
+          <input type="file" id="import-file" accept=".json" hidden />
+        </div>
+        <div class="shortcut-hint">Shortcuts: <code>/</code> Search · <code>←</code><code>→</code> Prev/Next Day</div>
+      </div>
+
+      <nav id="curriculum-nav" class="curriculum-nav"></nav>
+    </aside>
+
+    <main id="lesson-main" class="lesson-main" tabindex="-1">
+      <article id="lesson-article" class="lesson-article">
+        <div class="loading-state">Loading VELORA curriculum...</div>
+      </article>
+
+      <nav class="day-pager" aria-label="Day navigation">
+        <button type="button" id="prev-day-btn" class="pager-btn">← Previous Day</button>
+        <button type="button" id="complete-day-btn" class="complete-btn">Mark Day Complete</button>
+        <button type="button" id="next-day-btn" class="pager-btn">Next Day →</button>
+      </nav>
+    </main>
+  </div>
+
+  <dialog id="mobile-drawer" class="mobile-drawer" aria-label="Curriculum menu">
+    <div class="drawer-head">
+      <strong>VELORA Curriculum</strong>
+      <button type="button" id="close-drawer-btn" class="icon-btn" aria-label="Close menu">✕</button>
+    </div>
+    <div id="mobile-nav-mount"></div>
+  </dialog>
+
+  <dialog id="extra-modal" class="extra-modal" aria-label="Reference Guide">
+    <div class="drawer-head">
+      <strong id="extra-modal-title">Reference Guide</strong>
+      <button type="button" id="close-extra-btn" class="icon-btn" aria-label="Close guide">✕</button>
+    </div>
+    <div id="extra-modal-body" class="extra-modal-body"></div>
+  </dialog>
+
+  <script src="./data/curriculum.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

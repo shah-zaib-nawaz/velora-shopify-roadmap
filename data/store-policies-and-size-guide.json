@@ -1,0 +1,31 @@
+{
+  "brand": "VELORA",
+  "shippingPolicy": {
+    "processingTime": "1–2 business days",
+    "standardRate": "$10 flat rate under $100",
+    "freeShippingThreshold": 100,
+    "estimatedDelivery": "2–4 business days (domestic), 5–9 business days (international)"
+  },
+  "returnPolicy": {
+    "windowDays": 30,
+    "condition": "Unworn, unwashed, with original tags attached",
+    "cost": "Free return shipping label for exchanges and store credit; $8 return label fee for refunds to original payment method",
+    "nonReturnable": ["VELORA Ribbed Merino Crew Socks (opened)", "VELORA Signature Linen Gift Box"]
+  },
+  "sizeGuide": {
+    "tops": [
+      { "size": "XS", "chestInches": "34-36", "lengthInches": "26.5", "fitNote": "Relaxed" },
+      { "size": "S", "chestInches": "36-38", "lengthInches": "27.5", "fitNote": "Relaxed" },
+      { "size": "M", "chestInches": "38-40", "lengthInches": "28.5", "fitNote": "Relaxed" },
+      { "size": "L", "chestInches": "40-42", "lengthInches": "29.5", "fitNote": "Relaxed" },
+      { "size": "XL", "chestInches": "42-44", "lengthInches": "30.5", "fitNote": "Relaxed" }
+    ],
+    "footwear": [
+      { "eu": "40", "usMen": "7", "usWomen": "8.5", "footCm": "25.4" },
+      { "eu": "41", "usMen": "8", "usWomen": "9.5", "footCm": "26.0" },
+      { "eu": "42", "usMen": "9", "usWomen": "10.5", "footCm": "26.7" },
+      { "eu": "43", "usMen": "10", "usWomen": "11.5", "footCm": "27.3" },
+      { "eu": "44", "usMen": "11", "usWomen": "12.5", "footCm": "28.0" }
+    ]
+  }
+}

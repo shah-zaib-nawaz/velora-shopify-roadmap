@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VELORA — Contemporary Fashion</title>
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <div class="announcement-bar" role="region" aria-label="Promotions">
+    Free shipping on orders over $100 · Use code WELCOME10
+  </div>
+
+  <header class="site-header">
+    <a href="#" class="logo">VELORA</a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#catalog">New Arrivals</a>
+      <a href="#catalog">Outerwear</a>
+      <a href="#catalog">Essentials</a>
+    </nav>
+    <button type="button" id="open-cart-btn" aria-label="Open shopping cart">
+      Bag (<span id="cart-count">0</span>)
+    </button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <h1>Effortless Form. Everyday Luxury.</h1>
+        <p>Minimalist wardrobe essentials crafted for modern silhouettes.</p>
+        <a href="#catalog" class="btn-primary">Shop Collection</a>
+      </div>
+    </section>
+
+    <section id="catalog" class="catalog-section">
+      <div class="catalog-header">
+        <h2>Featured Collection</h2>
+        <select id="category-filter" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+          <option value="Tops">Tops</option>
+          <option value="Outerwear">Outerwear</option>
+          <option value="Footwear">Footwear</option>
+        </select>
+      </div>
+      <div id="product-grid" class="product-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 VELORA. Built for learning &amp; mastery.</p>
+  </footer>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

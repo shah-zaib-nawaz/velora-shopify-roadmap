@@ -1,0 +1,23 @@
+[
+  {
+    "id": "vlr-001",
+    "title": "VELORA Classic Oversized Tee",
+    "category": "Tops",
+    "price": 38,
+    "sizes": ["S", "M", "L", "XL"]
+  },
+  {
+    "id": "vlr-002",
+    "title": "VELORA Wool Trench Coat",
+    "category": "Outerwear",
+    "price": 220,
+    "sizes": ["S", "M", "L"]
+  },
+  {
+    "id": "vlr-003",
+    "title": "VELORA Minimalist Leather Sneakers",
+    "category": "Footwear",
+    "price": 145,
+    "sizes": ["40", "41", "42", "43"]
+  }
+]

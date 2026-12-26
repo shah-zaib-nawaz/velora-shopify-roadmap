@@ -1,0 +1,37 @@
+[
+  {
+    "handle": "new-arrivals",
+    "title": "New Arrivals",
+    "type": "automated",
+    "rule": "Product tag equals 'new'",
+    "description": "Latest seasonal silhouettes and limited-edition drops from VELORA."
+  },
+  {
+    "handle": "outerwear",
+    "title": "Outerwear",
+    "type": "automated",
+    "rule": "Product type equals 'Outerwear'",
+    "description": "Architectural wool coats, technical bombers, and selvedge chore jackets."
+  },
+  {
+    "handle": "essentials",
+    "title": "Essentials",
+    "type": "automated",
+    "rule": "Product tag equals 'essentials'",
+    "description": "Heavyweight organic tees, hoodies, and everyday wardrobe foundations."
+  },
+  {
+    "handle": "footwear",
+    "title": "Footwear",
+    "type": "automated",
+    "rule": "Product type equals 'Footwear'",
+    "description": "Italian calfskin sneakers, weatherproof suede boots, and Goodyear-welted loafers."
+  },
+  {
+    "handle": "accessories",
+    "title": "Accessories",
+    "type": "automated",
+    "rule": "Product type equals 'Accessories'",
+    "description": "Pebbled leather totes, cashmere knits, and signature gift packaging."
+  }
+]

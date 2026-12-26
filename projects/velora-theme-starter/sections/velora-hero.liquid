@@ -1,0 +1,31 @@
+<section class="velora-hero" style="padding-block: {{ section.settings.padding_y }}px;">
+  <div class="velora-hero__inner page-width">
+    {% content_for 'blocks' %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "VELORA Hero Banner",
+  "blocks": [
+    { "type": "@theme" }
+  ],
+  "settings": [
+    {
+      "type": "range",
+      "id": "padding_y",
+      "label": "Vertical padding",
+      "min": 24,
+      "max": 120,
+      "step": 8,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "VELORA Hero Banner"
+    }
+  ]
+}
+{% endschema %}

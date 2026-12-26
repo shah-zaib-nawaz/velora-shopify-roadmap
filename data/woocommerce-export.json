@@ -1,0 +1,12 @@
+[
+  { "name": "VELORA Classic Oversized Tee", "slug": "velora-classic-oversized-tee", "regular_price": "38.00", "sku": "VLR-TEE-BLK-M", "description": "<p>Heavyweight 280gsm organic cotton tee.</p>" },
+  { "name": "VELORA Double-Breasted Wool Trench", "slug": "velora-wool-trench-coat", "regular_price": "240.00", "sku": "VLR-TRC-CML-M", "description": "<p>80% Virgin Wool, 20% Cashmere trench coat.</p>" },
+  { "name": "VELORA Minimalist Leather Sneaker", "slug": "velora-minimalist-leather-sneaker", "regular_price": "145.00", "sku": "VLR-SNK-WHT-42", "description": "<p>Italian calfskin low-top sneaker.</p>" },
+  { "name": "VELORA Relaxed Linen Camp Shirt", "slug": "velora-relaxed-linen-shirt", "regular_price": "68.00", "sku": "VLR-LIN-SND-M", "description": "<p>100% European flax linen camp shirt.</p>" },
+  { "name": "VELORA Cropped Technical Bomber", "slug": "velora-cropped-bomber-jacket", "regular_price": "165.00", "sku": "VLR-BMB-OLV-M", "description": "<p>Water-repellent Japanese nylon twill bomber.</p>" },
+  { "name": "VELORA Heavyweight Box Hoodie", "slug": "velora-heavyweight-box-hoodie", "regular_price": "95.00", "sku": "VLR-HOD-BLK-L", "description": "<p>460gsm loopback French terry hoodie.</p>" },
+  { "name": "VELORA Pleated Wide-Leg Trouser", "slug": "velora-pleated-wide-trouser", "regular_price": "115.00", "sku": "VLR-TRS-CHR-M", "description": "<p>Tailored Tencel &amp; wool wide-leg trouser.</p>" },
+  { "name": "VELORA Knit Pique Short-Sleeve Polo", "slug": "velora-essential-polo-shirt", "regular_price": "46.00", "sku": "VLR-PLO-BLK-M", "description": "<p>100% combed Pima cotton knit polo.</p>" },
+  { "name": "VELORA Pebbled Leather Tote", "slug": "velora-structured-tote-bag", "regular_price": "185.00", "sku": "VLR-TOT-BLK-OS", "description": "<p>Full-grain pebbled leather tote bag.</p>" },
+  { "name": "VELORA Ribbed Cashmere Beanie", "slug": "velora-cashmere-beanie", "regular_price": "55.00", "sku": "VLR-BNE-CHR-OS", "description": "<p>100% Grade-A cashmere ribbed beanie.</p>" }
+]

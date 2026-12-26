@@ -1,0 +1,6 @@
+First Name,Last Name,Email,Accepts Email Marketing,Default Address Company,Default Address Address1,Default Address City,Default Address Province Code,Default Address Country Code,Default Address Zip,Tags
+Ayesha,Khan,ayesha.test@example.com,yes,,221B Baker Street,London,,GB,NW1 6XE,"vip, repeat-buyer"
+Marcus,Taylor,marcus.test@example.com,yes,,350 5th Ave,New York,NY,US,10118,"vip"
+Elena,Rostova,elena.test@example.com,no,,100 Queen St W,Toronto,ON,CA,M5H 2N2,"first-time-buyer"
+Daniel,Schmidt,daniel.test@example.com,yes,,Friedrichstrasse 112,Berlin,,DE,10117,"repeat-buyer"
+Sara,Ahmed,sara.test@example.com,yes,,1450 Market St,San Francisco,CA,US,94102,"first-time-buyer"

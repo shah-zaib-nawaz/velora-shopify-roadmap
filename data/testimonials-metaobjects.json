@@ -1,0 +1,30 @@
+[
+  {
+    "customerName": "Ayesha K.",
+    "location": "London, UK",
+    "rating": 5,
+    "productPurchased": "VELORA Double-Breasted Wool Trench",
+    "quote": "The wool drape feels like a $900 designer coat. Zero pilling after two months of daily wear."
+  },
+  {
+    "customerName": "Marcus T.",
+    "location": "New York, USA",
+    "rating": 5,
+    "productPurchased": "VELORA Classic Oversized Tee",
+    "quote": "280gsm cotton has real structure. Best heavyweight tee in my rotation—ordered three more colors."
+  },
+  {
+    "customerName": "Elena R.",
+    "location": "Toronto, Canada",
+    "rating": 5,
+    "productPurchased": "VELORA Minimalist Leather Sneaker",
+    "quote": "No break-in period needed. Clean silhouette that pairs effortlessly with tailored trousers."
+  },
+  {
+    "customerName": "Daniel S.",
+    "location": "Berlin, Germany",
+    "rating": 4,
+    "productPurchased": "VELORA Cropped Technical Bomber",
+    "quote": "Water-repellent nylon works great in light rain. Cropped cut hits right at the waist."
+  }
+]
