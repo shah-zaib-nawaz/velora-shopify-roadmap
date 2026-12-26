@@ -1,25 +1,74 @@
-const SIM_KEY = 'velora_sim_store_v1';
+const SIM_KEY = 'velora_sim_store_v2';
+
+export function getProductImageUri(title = '', category = 'Tops', color = '#18181b') {
+  const t = title.toLowerCase();
+  const fill = color.startsWith('#') ? color : '#1f2937';
+  let shape = `<path d="M75 55 L105 40 L135 40 L165 55 L185 85 L162 98 L152 80 L152 195 L88 195 L88 80 L78 98 L55 85 Z" fill="${fill}" stroke="#111" stroke-width="2"/>`;
+  if (t.includes('trench') || t.includes('parka') || t.includes('blazer') || t.includes('jacket') || t.includes('bomber') || category === 'Outerwear') {
+    shape = `<path d="M72 48 L104 35 L136 35 L168 48 L188 110 L164 118 L154 84 L158 210 L82 210 L86 84 L76 118 L52 110 Z" fill="${fill}" stroke="#111" stroke-width="2"/><line x1="120" y1="45" x2="120" y2="210" stroke="#e5e2dc" stroke-width="2"/>`;
+  } else if (t.includes('sneaker') || t.includes('boot') || t.includes('loafer') || t.includes('slide') || category === 'Footwear') {
+    shape = `<path d="M55 155 Q70 110 105 115 L145 135 Q185 140 190 165 L190 180 L55 180 Z" fill="${fill}" stroke="#111" stroke-width="2"/><rect x="53" y="175" width="139" height="12" rx="4" fill="#ffffff" stroke="#111" stroke-width="1.5"/>`;
+  } else if (t.includes('trouser') || t.includes('jean') || t.includes('skirt') || category === 'Bottoms') {
+    shape = `<path d="M84 45 L156 45 L164 205 L128 205 L120 115 L112 205 L76 205 Z" fill="${fill}" stroke="#111" stroke-width="2"/>`;
+  } else if (category === 'Accessories') {
+    shape = `<rect x="76" y="85" width="88" height="100" rx="10" fill="${fill}" stroke="#111" stroke-width="2"/><path d="M95 85 C95 52, 145 52, 145 85" fill="none" stroke="#111" stroke-width="4"/>`;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260"><rect width="240" height="260" fill="#f2efe9"/><text x="120" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" letter-spacing="2" fill="#6b6b6b">VELORA STUDIO</text>${shape}</svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+function colorToHex(name = '') {
+  const n = name.toLowerCase();
+  if (n.includes('camel') || n.includes('sand') || n.includes('taupe')) return '#c2a882';
+  if (n.includes('ivory') || n.includes('white') || n.includes('ecru') || n.includes('oat')) return '#ebe7df';
+  if (n.includes('olive') || n.includes('sage') || n.includes('forest')) return '#4a5d4e';
+  if (n.includes('espresso') || n.includes('cognac') || n.includes('brown')) return '#5c4033';
+  if (n.includes('indigo') || n.includes('navy') || n.includes('sky')) return '#2b4162';
+  if (n.includes('charcoal') || n.includes('slate') || n.includes('grey')) return '#4b5563';
+  return '#18181b';
+}
 
 function defaultState(seedProducts = []) {
+  const initialProducts = (seedProducts.length ? seedProducts.slice(0, 6) : [
+    { id: 'vlr-001', title: 'VELORA Classic Oversized Tee', category: 'Tops', collection: 'Essentials', price: 38, compareAtPrice: 48, skuPrefix: 'VLR-TEE', colors: ['Black', 'Ivory'], sizes: ['S', 'M', 'L'], stock: 42, fabric: '280gsm Organic Cotton' },
+    { id: 'vlr-002', title: 'VELORA Double-Breasted Wool Trench', category: 'Outerwear', collection: 'Outerwear', price: 240, compareAtPrice: 295, skuPrefix: 'VLR-TRC', colors: ['Camel', 'Charcoal'], sizes: ['S', 'M', 'L'], stock: 4, fabric: '80% Virgin Wool, 20% Cashmere' },
+    { id: 'vlr-003', title: 'VELORA Minimalist Leather Sneaker', category: 'Footwear', collection: 'Footwear', price: 145, compareAtPrice: null, skuPrefix: 'VLR-SNK', colors: ['White', 'Espresso'], sizes: ['41', '42', '43'], stock: 18, fabric: 'Italian Calfskin' },
+  ]).map((p) => ({
+    ...p,
+    image: getProductImageUri(p.title, p.category, colorToHex(p.colors?.[0] || '')),
+    description: p.fabric || 'Crafted for modern minimalist wardrobes.',
+  }));
+
   return {
     storeName: 'VELORA',
-    products: (seedProducts.length ? seedProducts.slice(0, 8) : [
-      { id: 'vlr-001', title: 'VELORA Classic Oversized Tee', category: 'Tops', collection: 'Essentials', price: 38, stock: 42 },
-      { id: 'vlr-002', title: 'VELORA Double-Breasted Wool Trench', category: 'Outerwear', collection: 'Outerwear', price: 240, stock: 4 },
-      { id: 'vlr-003', title: 'VELORA Minimalist Leather Sneaker', category: 'Footwear', collection: 'Footwear', price: 145, stock: 18 },
-    ]).map((p) => ({ ...p })),
+    products: initialProducts,
     collections: ['New Arrivals', 'Outerwear', 'Essentials', 'Footwear', 'Accessories'],
     orders: [
-      { id: '#1001', customer: 'Ayesha Khan', total: 278.0, status: 'Unfulfilled' },
-      { id: '#1002', customer: 'Marcus Taylor', total: 145.0, status: 'Fulfilled' },
+      { id: '#1001', customer: 'Ayesha Khan', total: 278.0, status: 'Unfulfilled', items: ['VELORA Double-Breasted Wool Trench (M)'] },
     ],
     discounts: [{ code: 'WELCOME10', percent: 10 }],
+    cart: [],
+    appliedDiscount: null,
     theme: {
       announcement: 'Free shipping on orders over $100 · Use code WELCOME10',
       heroHeading: 'Effortless Form. Everyday Luxury.',
       heroSubtext: 'Minimalist wardrobe essentials crafted for modern silhouettes.',
       ctaText: 'Shop New Arrivals',
       accentColor: '#008060',
+      sectionsOrder: ['announcement', 'hero', 'featured', 'footer'],
+      showAnnouncement: true,
+      showFeatured: true,
+    },
+    /* Tracks REAL actions performed by the learner (fixes false-positive checker!) */
+    learnerActions: {
+      productsCreated: 0,
+      variantsConfigured: 0,
+      collectionsCreated: 0,
+      inventoryUpdated: 0,
+      discountsCreated: 0,
+      ordersFulfilled: 0,
+      themeEdited: 0,
+      testOrdersPlaced: 0,
     },
   };
 }
@@ -44,15 +93,19 @@ export function renderStoreLab(container, seedProducts = []) {
   let state = loadSimStore(seedProducts);
   let activeTab = 'home';
   let previewWidth = '100%';
+  let selectedProduct = null;
+  let storefrontCollection = 'All';
+  let cartOpen = false;
+  let showThemeCode = false;
 
   container.innerHTML = '';
 
   const header = document.createElement('header');
   header.className = 'lesson-header';
   const h1 = document.createElement('h1');
-  h1.textContent = 'VELORA Shopify Practice Lab (Simulated Admin + Storefront)';
+  h1.textContent = 'VELORA Shopify Practice Lab (Admin + Theme Editor + Live Storefront)';
   const sub = document.createElement('p');
-  sub.textContent = 'Practice creating products, updating inventory, creating discounts, fulfilling orders, and customizing the Horizon Theme Editor. All changes update the Storefront Preview live.';
+  sub.textContent = 'Create real products with SKUs & variants, customize Horizon sections, and test the full customer checkout flow. All actions are tracked for verification.';
   header.append(h1, sub);
   container.appendChild(header);
 
@@ -66,14 +119,14 @@ export function renderStoreLab(container, seedProducts = []) {
   container.appendChild(shell);
 
   const tabs = [
-    ['home', 'Home & Verify'],
-    ['products', 'Products'],
+    ['home', 'Home & Task Verifier'],
+    ['products', 'Products & Variants'],
     ['collections', 'Collections'],
-    ['inventory', 'Inventory'],
-    ['orders', 'Orders'],
+    ['inventory', 'Inventory & SKUs'],
+    ['orders', 'Orders & Fulfillment'],
     ['discounts', 'Discounts'],
-    ['theme', 'Theme Editor (Horizon)'],
-    ['storefront', 'Live Storefront Preview'],
+    ['theme', 'Theme Editor (3-Panel)'],
+    ['storefront', 'Live VELORA Storefront'],
   ];
 
   function renderNav() {
@@ -85,6 +138,7 @@ export function renderStoreLab(container, seedProducts = []) {
       b.textContent = label;
       b.addEventListener('click', () => {
         activeTab = id;
+        selectedProduct = null;
         renderNav();
         renderMain();
       });
@@ -97,6 +151,7 @@ export function renderStoreLab(container, seedProducts = []) {
     reset.addEventListener('click', () => {
       state = defaultState(seedProducts);
       saveSimStore(state);
+      selectedProduct = null;
       renderMain();
     });
     nav.appendChild(reset);
@@ -118,44 +173,231 @@ export function renderStoreLab(container, seedProducts = []) {
       controls.appendChild(b);
     }
 
+    const cartBtn = document.createElement('button');
+    cartBtn.type = 'button';
+    cartBtn.className = 'pill-btn primary-pill';
+    const cartCount = state.cart.reduce((s, c) => s + c.qty, 0);
+    cartBtn.textContent = `Bag (${cartCount})`;
+    cartBtn.addEventListener('click', () => {
+      cartOpen = !cartOpen;
+      renderMain();
+    });
+    controls.appendChild(cartBtn);
+
     const sf = document.createElement('div');
     sf.className = 'sim-storefront';
     sf.style.width = previewWidth;
 
-    const bar = document.createElement('div');
-    bar.style.cssText = 'background:#111;color:#fff;text-align:center;padding:6px;font-size:12px;border-radius:6px;margin-bottom:10px;';
-    bar.textContent = state.theme.announcement;
-
-    const hero = document.createElement('div');
-    hero.className = 'sim-sf-hero';
-    const h2 = document.createElement('h2');
-    h2.style.margin = '0 0 6px';
-    h2.textContent = state.theme.heroHeading;
-    const p = document.createElement('p');
-    p.style.cssText = 'margin:0 0 12px;font-size:13px;color:#555;';
-    p.textContent = state.theme.heroSubtext;
-    const cta = document.createElement('span');
-    cta.style.cssText = `display:inline-block;padding:8px 16px;border-radius:6px;color:#fff;font-size:13px;font-weight:600;background:${state.theme.accentColor};`;
-    cta.textContent = state.theme.ctaText;
-    hero.append(h2, p, cta);
-
-    const grid = document.createElement('div');
-    grid.className = 'sim-sf-grid';
-    for (const prod of state.products) {
-      const card = document.createElement('div');
-      card.className = 'sim-sf-card';
-      const title = document.createElement('strong');
-      title.textContent = prod.title;
-      const price = document.createElement('div');
-      price.textContent = `$${Number(prod.price).toFixed(2)}`;
-      const stock = document.createElement('small');
-      stock.style.color = prod.stock === 0 ? '#dc2626' : prod.stock <= 5 ? '#ca8a04' : '#15803d';
-      stock.textContent = prod.stock === 0 ? 'Sold Out' : prod.stock <= 5 ? `Only ${prod.stock} left` : 'In Stock';
-      card.append(title, price, stock);
-      grid.appendChild(card);
+    if (state.theme.showAnnouncement) {
+      const bar = document.createElement('div');
+      bar.style.cssText = 'background:#111;color:#fff;text-align:center;padding:6px;font-size:12px;border-radius:6px;margin-bottom:10px;';
+      bar.textContent = state.theme.announcement;
+      sf.appendChild(bar);
     }
 
-    sf.append(bar, hero, grid);
+    /* Cart Drawer Panel */
+    if (cartOpen) {
+      const drawer = document.createElement('div');
+      drawer.style.cssText = 'background:#fff;border:1px solid #d4d0c7;border-radius:8px;padding:12px;margin-bottom:12px;';
+      const dHead = document.createElement('div');
+      dHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;';
+      dHead.innerHTML = '<strong>Shopping Bag</strong>';
+      const closeD = document.createElement('button');
+      closeD.type = 'button';
+      closeD.textContent = '✕';
+      closeD.style.cssText = 'border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;padding:2px 6px;';
+      closeD.addEventListener('click', () => { cartOpen = false; renderMain(); });
+      dHead.appendChild(closeD);
+      drawer.appendChild(dHead);
+
+      const subtotal = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const freeThreshold = 100;
+      const pct = Math.min(100, Math.round((subtotal / freeThreshold) * 100));
+      const shipBar = document.createElement('div');
+      shipBar.style.cssText = 'font-size:12px;margin-bottom:8px;';
+      shipBar.textContent = subtotal >= freeThreshold
+        ? '🎉 You unlocked FREE shipping!'
+        : `Add $${(freeThreshold - subtotal).toFixed(2)} more for FREE shipping (${pct}%)`;
+      drawer.appendChild(shipBar);
+
+      if (state.cart.length === 0) {
+        const empty = document.createElement('p');
+        empty.style.fontSize = '12px';
+        empty.textContent = 'Your bag is empty. Click any product below to add it.';
+        drawer.appendChild(empty);
+      } else {
+        for (const item of state.cart) {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #eee;font-size:12px;';
+          row.textContent = `${item.title} (${item.size}/${item.color}) × ${item.qty} — $${(item.price * item.qty).toFixed(2)}`;
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.textContent = 'Remove';
+          rm.style.cssText = 'border:0;background:transparent;color:#dc2626;cursor:pointer;font-size:11px;';
+          rm.addEventListener('click', () => {
+            state.cart = state.cart.filter((x) => x.key !== item.key);
+            saveSimStore(state);
+            renderMain();
+          });
+          row.appendChild(rm);
+          drawer.appendChild(row);
+        }
+
+        const discRow = document.createElement('div');
+        discRow.style.cssText = 'display:flex;gap:6px;margin-top:8px;';
+        const dIn = document.createElement('input');
+        dIn.placeholder = 'Discount code (WELCOME10)';
+        dIn.style.cssText = 'flex:1;padding:4px 8px;border:1px solid #ccc;border-radius:4px;font-size:12px;';
+        const applyBtn = document.createElement('button');
+        applyBtn.type = 'button';
+        applyBtn.textContent = 'Apply';
+        applyBtn.style.cssText = 'padding:4px 10px;background:#111;color:#fff;border:0;border-radius:4px;font-size:12px;cursor:pointer;';
+        applyBtn.addEventListener('click', () => {
+          const found = state.discounts.find((d) => d.code === dIn.value.trim().toUpperCase());
+          state.appliedDiscount = found || null;
+          saveSimStore(state);
+          renderMain();
+        });
+        discRow.append(dIn, applyBtn);
+        drawer.appendChild(discRow);
+
+        const discAmt = state.appliedDiscount ? (subtotal * state.appliedDiscount.percent) / 100 : 0;
+        const finalTotal = Math.max(0, subtotal - discAmt);
+        const tot = document.createElement('div');
+        tot.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:700;font-size:13px;';
+        tot.textContent = `Total: $${finalTotal.toFixed(2)}${state.appliedDiscount ? ` (${state.appliedDiscount.code} -${state.appliedDiscount.percent}%)` : ''}`;
+
+        const checkoutBtn = document.createElement('button');
+        checkoutBtn.type = 'button';
+        checkoutBtn.textContent = 'Complete Simulated Order →';
+        checkoutBtn.style.cssText = `margin-top:8px;width:100%;padding:8px;border:0;border-radius:6px;color:#fff;font-weight:600;cursor:pointer;background:${state.theme.accentColor};`;
+        checkoutBtn.addEventListener('click', () => {
+          const newId = `#${1001 + state.orders.length}`;
+          state.orders.unshift({
+            id: newId,
+            customer: 'Practice Shopper',
+            total: finalTotal,
+            status: 'Unfulfilled',
+            items: state.cart.map((c) => `${c.title} (${c.size}) × ${c.qty}`),
+          });
+          state.cart = [];
+          state.appliedDiscount = null;
+          state.learnerActions.testOrdersPlaced += 1;
+          saveSimStore(state);
+          cartOpen = false;
+          alert(`Order ${newId} placed! Check Admin -> Orders to fulfill it.`);
+          renderMain();
+        });
+        drawer.append(tot, checkoutBtn);
+      }
+      sf.appendChild(drawer);
+    }
+
+    /* Product Detail View (PDP) OR Storefront Home + Collection Grid */
+    if (selectedProduct) {
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.textContent = '← Back to Catalog';
+      back.style.cssText = 'border:1px solid #ccc;background:#fff;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;margin-bottom:10px;';
+      back.addEventListener('click', () => { selectedProduct = null; renderMain(); });
+      sf.appendChild(back);
+
+      const pdp = document.createElement('div');
+      pdp.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#fff;padding:12px;border-radius:8px;border:1px solid #e5e2dc;';
+      const img = document.createElement('img');
+      img.src = selectedProduct.image;
+      img.alt = selectedProduct.title;
+      img.style.cssText = 'width:100%;border-radius:6px;aspect-ratio:3/4;object-fit:cover;';
+
+      const info = document.createElement('div');
+      let chosenSize = selectedProduct.sizes?.[0] || 'M';
+      let chosenColor = selectedProduct.colors?.[0] || 'Black';
+      info.innerHTML = `<h3 style="margin:0 0 6px;">${selectedProduct.title}</h3><div style="font-weight:700;margin-bottom:6px;">$${Number(selectedProduct.price).toFixed(2)}</div><p style="font-size:12px;color:#555;">${selectedProduct.description || ''}</p>`;
+
+      const addPdp = document.createElement('button');
+      addPdp.type = 'button';
+      addPdp.textContent = selectedProduct.stock === 0 ? 'Sold Out' : 'Add to Bag';
+      addPdp.disabled = selectedProduct.stock === 0;
+      addPdp.style.cssText = `margin-top:10px;width:100%;padding:9px;border:0;border-radius:6px;color:#fff;font-weight:600;cursor:pointer;background:${selectedProduct.stock === 0 ? '#9ca3af' : state.theme.accentColor};`;
+      addPdp.addEventListener('click', () => {
+        const key = `${selectedProduct.id}-${chosenSize}-${chosenColor}`;
+        const existing = state.cart.find((c) => c.key === key);
+        if (existing) existing.qty += 1;
+        else state.cart.push({ key, id: selectedProduct.id, title: selectedProduct.title, price: Number(selectedProduct.price), size: chosenSize, color: chosenColor, qty: 1 });
+        cartOpen = true;
+        saveSimStore(state);
+        renderMain();
+      });
+      info.appendChild(addPdp);
+      pdp.append(img, info);
+      sf.appendChild(pdp);
+    } else {
+      const hero = document.createElement('div');
+      hero.className = 'sim-sf-hero';
+      const h2 = document.createElement('h2');
+      h2.style.margin = '0 0 6px';
+      h2.textContent = state.theme.heroHeading;
+      const p = document.createElement('p');
+      p.style.cssText = 'margin:0 0 12px;font-size:13px;color:#555;';
+      p.textContent = state.theme.heroSubtext;
+      const cta = document.createElement('a');
+      cta.href = '#sim-catalog';
+      cta.style.cssText = `display:inline-block;padding:8px 16px;border-radius:6px;color:#fff;font-size:13px;font-weight:600;text-decoration:none;background:${state.theme.accentColor};`;
+      cta.textContent = state.theme.ctaText;
+      cta.addEventListener('click', (e) => {
+        e.preventDefault();
+        storefrontCollection = 'New Arrivals';
+        renderMain();
+      });
+      hero.append(h2, p, cta);
+      sf.appendChild(hero);
+
+      if (state.theme.showFeatured) {
+        const filterRow = document.createElement('div');
+        filterRow.id = 'sim-catalog';
+        filterRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;';
+        for (const col of ['All', ...state.collections]) {
+          const fb = document.createElement('button');
+          fb.type = 'button';
+          fb.textContent = col;
+          fb.style.cssText = `padding:4px 10px;border-radius:999px;font-size:11px;cursor:pointer;border:1px solid #d4d0c7;background:${storefrontCollection === col ? '#111' : '#fff'};color:${storefrontCollection === col ? '#fff' : '#111'};`;
+          fb.addEventListener('click', () => { storefrontCollection = col; renderMain(); });
+          filterRow.appendChild(fb);
+        }
+        sf.appendChild(filterRow);
+
+        const grid = document.createElement('div');
+        grid.className = 'sim-sf-grid';
+        const visible = storefrontCollection === 'All'
+          ? state.products
+          : state.products.filter((pr) => pr.collection === storefrontCollection);
+
+        for (const prod of visible) {
+          const card = document.createElement('div');
+          card.className = 'sim-sf-card';
+          card.style.cursor = 'pointer';
+          const img = document.createElement('img');
+          img.src = prod.image || getProductImageUri(prod.title, prod.category);
+          img.alt = prod.title;
+          img.style.cssText = 'width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;margin-bottom:6px;';
+          const title = document.createElement('strong');
+          title.textContent = prod.title;
+          const price = document.createElement('div');
+          price.textContent = `$${Number(prod.price).toFixed(2)}`;
+          const stock = document.createElement('small');
+          stock.style.color = prod.stock === 0 ? '#dc2626' : prod.stock <= 5 ? '#ca8a04' : '#15803d';
+          stock.textContent = prod.stock === 0 ? 'Sold Out' : prod.stock <= 5 ? `Only ${prod.stock} left` : 'In Stock';
+          card.append(img, title, price, stock);
+          card.addEventListener('click', () => {
+            selectedProduct = prod;
+            renderMain();
+          });
+          grid.appendChild(card);
+        }
+        sf.appendChild(grid);
+      }
+    }
+
     targetEl.append(controls, sf);
   }
 
@@ -170,7 +412,7 @@ export function renderStoreLab(container, seedProducts = []) {
         ['Total Sales', `$${totalSales.toFixed(2)}`],
         ['Orders', String(state.orders.length)],
         ['Products', String(state.products.length)],
-        ['Active Discounts', String(state.discounts.length)],
+        ['Your Actions Logged', String(Object.values(state.learnerActions).reduce((a, b) => a + b, 0))],
       ]) {
         const box = document.createElement('div');
         box.className = 'sim-kpi';
@@ -186,20 +428,21 @@ export function renderStoreLab(container, seedProducts = []) {
       const verify = document.createElement('div');
       verify.className = 'sim-verify-box';
       const vh = document.createElement('strong');
-      vh.textContent = 'Day 1–7 Practice Task Checker';
+      vh.textContent = 'Strict Practice Verifier (Tracks YOUR Real Actions)';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pill-btn primary-pill';
       btn.style.marginLeft = '10px';
-      btn.textContent = 'Check My Practice Store';
+      btn.textContent = 'Check My Practice Tasks';
       const res = document.createElement('div');
       res.style.marginTop = '8px';
       btn.addEventListener('click', () => {
+        const a = state.learnerActions;
         const checks = [
-          [`Products >= 4 (${state.products.length})`, state.products.length >= 4],
-          [`Collections >= 5 (${state.collections.length})`, state.collections.length >= 5],
-          [`At least 1 fulfilled order`, state.orders.some((o) => o.status === 'Fulfilled')],
-          [`At least 1 discount code`, state.discounts.length >= 1],
+          [`Day 2: Created at least 1 new product with SKU & variants (done: ${a.productsCreated})`, a.productsCreated >= 1 && a.variantsConfigured >= 1],
+          [`Day 3: Created a new collection or updated inventory (done: ${a.collectionsCreated + a.inventoryUpdated})`, (a.collectionsCreated + a.inventoryUpdated) >= 1],
+          [`Day 5–6: Customized Horizon Theme Editor (done: ${a.themeEdited})`, a.themeEdited >= 1],
+          [`Day 6: Created a discount & placed + fulfilled a test order (orders: ${a.testOrdersPlaced}, fulfilled: ${a.ordersFulfilled})`, a.testOrdersPlaced >= 1 && a.ordersFulfilled >= 1],
         ];
         res.innerHTML = '';
         for (const [label, ok] of checks) {
@@ -221,6 +464,22 @@ export function renderStoreLab(container, seedProducts = []) {
       pIn.type = 'number';
       pIn.placeholder = 'Price ($)';
       pIn.required = true;
+      const skuIn = document.createElement('input');
+      skuIn.placeholder = 'SKU (e.g. VLR-BLZ-BLK-M)';
+      skuIn.required = true;
+      const colSel = document.createElement('select');
+      for (const c of state.collections) {
+        const o = document.createElement('option');
+        o.value = c;
+        o.textContent = c;
+        colSel.appendChild(o);
+      }
+      const sizesIn = document.createElement('input');
+      sizesIn.placeholder = 'Sizes (S,M,L)';
+      sizesIn.value = 'S, M, L';
+      const colorsIn = document.createElement('input');
+      colorsIn.placeholder = 'Colors (Black,Camel)';
+      colorsIn.value = 'Black, Camel';
       const sIn = document.createElement('input');
       sIn.type = 'number';
       sIn.placeholder = 'Stock';
@@ -228,18 +487,26 @@ export function renderStoreLab(container, seedProducts = []) {
       const addBtn = document.createElement('button');
       addBtn.type = 'submit';
       addBtn.className = 'pill-btn primary-pill';
-      addBtn.textContent = '+ Add Product';
-      form.append(tIn, pIn, sIn, addBtn);
+      addBtn.textContent = '+ Save Product';
+      form.append(tIn, pIn, skuIn, colSel, sizesIn, colorsIn, sIn, addBtn);
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        const colors = colorsIn.value.split(',').map((x) => x.trim()).filter(Boolean);
+        const sizes = sizesIn.value.split(',').map((x) => x.trim()).filter(Boolean);
         state.products.unshift({
           id: `vlr-${Date.now()}`,
           title: tIn.value.trim(),
-          category: 'Apparel',
-          collection: 'New Arrivals',
+          category: colSel.value === 'Footwear' ? 'Footwear' : colSel.value === 'Outerwear' ? 'Outerwear' : 'Tops',
+          collection: colSel.value,
           price: Number(pIn.value) || 45,
+          skuPrefix: skuIn.value.trim(),
+          colors: colors.length ? colors : ['Black'],
+          sizes: sizes.length ? sizes : ['M'],
           stock: Number(sIn.value) || 0,
+          image: getProductImageUri(tIn.value.trim(), colSel.value, colorToHex(colors[0] || '')),
         });
+        state.learnerActions.productsCreated += 1;
+        if (colors.length > 0 && sizes.length > 0) state.learnerActions.variantsConfigured += 1;
         saveSimStore(state);
         renderMain();
       });
@@ -247,9 +514,16 @@ export function renderStoreLab(container, seedProducts = []) {
 
       for (const prod of state.products) {
         const row = document.createElement('div');
-        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;';
+        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;';
+        const left = document.createElement('div');
+        left.style.cssText = 'display:flex;align-items:center;gap:10px;';
+        const thumb = document.createElement('img');
+        thumb.src = prod.image || getProductImageUri(prod.title, prod.category);
+        thumb.alt = prod.title;
+        thumb.style.cssText = 'width:36px;height:48px;object-fit:cover;border-radius:4px;';
         const info = document.createElement('span');
-        info.textContent = `${prod.title} — $${Number(prod.price).toFixed(2)} (Stock: ${prod.stock})`;
+        info.textContent = `${prod.title} · $${Number(prod.price).toFixed(2)} · SKU: ${prod.skuPrefix || 'N/A'} · Stock: ${prod.stock}`;
+        left.append(thumb, info);
         const del = document.createElement('button');
         del.type = 'button';
         del.className = 'pill-btn';
@@ -259,7 +533,7 @@ export function renderStoreLab(container, seedProducts = []) {
           saveSimStore(state);
           renderMain();
         });
-        row.append(info, del);
+        row.append(left, del);
         main.appendChild(row);
       }
     } else if (activeTab === 'collections') {
@@ -276,6 +550,7 @@ export function renderStoreLab(container, seedProducts = []) {
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         state.collections.push(cIn.value.trim());
+        state.learnerActions.collectionsCreated += 1;
         saveSimStore(state);
         renderMain();
       });
@@ -291,13 +566,14 @@ export function renderStoreLab(container, seedProducts = []) {
         const row = document.createElement('div');
         row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;';
         const lbl = document.createElement('span');
-        lbl.textContent = prod.title;
+        lbl.textContent = `${prod.title} (${prod.skuPrefix || 'SKU'})`;
         const qty = document.createElement('input');
         qty.type = 'number';
         qty.value = String(prod.stock);
         qty.style.width = '80px';
         qty.addEventListener('change', () => {
           prod.stock = Math.max(0, Number(qty.value) || 0);
+          state.learnerActions.inventoryUpdated += 1;
           saveSimStore(state);
         });
         row.append(lbl, qty);
@@ -316,6 +592,7 @@ export function renderStoreLab(container, seedProducts = []) {
         btn.disabled = ord.status === 'Fulfilled';
         btn.addEventListener('click', () => {
           ord.status = 'Fulfilled';
+          state.learnerActions.ordersFulfilled += 1;
           saveSimStore(state);
           renderMain();
         });
@@ -340,6 +617,7 @@ export function renderStoreLab(container, seedProducts = []) {
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         state.discounts.push({ code: codeIn.value.trim().toUpperCase(), percent: Number(pctIn.value) || 10 });
+        state.learnerActions.discountsCreated += 1;
         saveSimStore(state);
         renderMain();
       });
@@ -351,31 +629,80 @@ export function renderStoreLab(container, seedProducts = []) {
         main.appendChild(d);
       }
     } else if (activeTab === 'theme') {
-      const row = document.createElement('div');
-      row.className = 'sim-form-row';
+      const topBar = document.createElement('div');
+      topBar.className = 'sim-form-row';
+      const codeBtn = document.createElement('button');
+      codeBtn.type = 'button';
+      codeBtn.className = 'pill-btn';
+      codeBtn.textContent = showThemeCode ? 'Hide Liquid & JSON Schema' : 'View Liquid & JSON Schema';
+      codeBtn.addEventListener('click', () => {
+        showThemeCode = !showThemeCode;
+        renderMain();
+      });
+      topBar.appendChild(codeBtn);
+      main.appendChild(topBar);
+
+      if (showThemeCode) {
+        const pre = document.createElement('pre');
+        pre.style.cssText = 'background:#12141a;color:#e6edf3;padding:12px;border-radius:8px;overflow:auto;font-size:12px;margin-bottom:12px;';
+        pre.textContent = `<section class="velora-hero">\n  <h1>{{ section.settings.heading }}</h1>\n  <p>{{ section.settings.subtext }}</p>\n  {% content_for 'blocks' %}\n</section>\n{% schema %}\n{\n  "name": "VELORA Hero",\n  "blocks": [{ "type": "@theme" }],\n  "settings": [\n    { "type": "text", "id": "heading", "default": "${state.theme.heroHeading}" }\n  ]\n}\n{% endschema %}`;
+        main.appendChild(pre);
+      }
+
+      const editorGrid = document.createElement('div');
+      editorGrid.style.cssText = 'display:grid;grid-template-columns:180px 1fr 220px;gap:10px;';
+
+      const leftSec = document.createElement('div');
+      leftSec.style.cssText = 'border:1px solid var(--border);border-radius:8px;padding:8px;font-size:12px;';
+      leftSec.innerHTML = '<strong>Sections</strong>';
+      for (const [label, key] of [['Announcement Bar', 'showAnnouncement'], ['Featured Grid', 'showFeatured']]) {
+        const lbl = document.createElement('label');
+        lbl.style.cssText = 'display:flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer;';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = state.theme[key];
+        cb.addEventListener('change', () => {
+          state.theme[key] = cb.checked;
+          state.learnerActions.themeEdited += 1;
+          saveSimStore(state);
+          centerSf.innerHTML = '';
+          renderStorefrontBox(centerSf);
+        });
+        lbl.append(cb, document.createTextNode(label));
+        leftSec.appendChild(lbl);
+      }
+
+      const centerSf = document.createElement('div');
+      renderStorefrontBox(centerSf);
+
+      const rightSet = document.createElement('div');
+      rightSet.style.cssText = 'border:1px solid var(--border);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:8px;font-size:12px;';
+      rightSet.innerHTML = '<strong>Section Settings</strong>';
       for (const [key, label] of [
-        ['announcement', 'Announcement Text'],
+        ['announcement', 'Announcement'],
         ['heroHeading', 'Hero Heading'],
         ['heroSubtext', 'Hero Subtext'],
         ['ctaText', 'Button Text'],
         ['accentColor', 'Button Color'],
       ]) {
+        const l = document.createElement('label');
+        l.textContent = label;
         const inp = document.createElement('input');
         inp.value = state.theme[key];
-        inp.title = label;
-        inp.placeholder = label;
         if (key === 'accentColor') inp.type = 'color';
+        inp.style.cssText = 'width:100%;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);color:var(--text);';
         inp.addEventListener('input', () => {
           state.theme[key] = inp.value;
+          state.learnerActions.themeEdited += 1;
           saveSimStore(state);
-          sfHost.innerHTML = '';
-          renderStorefrontBox(sfHost);
+          centerSf.innerHTML = '';
+          renderStorefrontBox(centerSf);
         });
-        row.appendChild(inp);
+        rightSet.append(l, inp);
       }
-      const sfHost = document.createElement('div');
-      renderStorefrontBox(sfHost);
-      main.append(row, sfHost);
+
+      editorGrid.append(leftSec, centerSf, rightSet);
+      main.appendChild(editorGrid);
     } else if (activeTab === 'storefront') {
       renderStorefrontBox(main);
     }

@@ -1,4 +1,4 @@
-import { renderStoreLab } from './store-sim.js';
+import { renderStoreLab, getProductImageUri } from './store-sim.js';
 
 const DATA = window.VELORA_CURRICULUM;
 const COMPLETED_KEY = 'velora_completed_days_v1';
@@ -493,6 +493,11 @@ function openCatalogModal() {
       const card = document.createElement('div');
       card.className = 'catalog-card';
 
+      const thumb = document.createElement('img');
+      thumb.src = getProductImageUri(p.title, p.category);
+      thumb.alt = p.title;
+      thumb.style.cssText = 'width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;margin-bottom:4px;';
+
       const h4 = document.createElement('h4');
       h4.textContent = p.title;
 
@@ -522,7 +527,7 @@ function openCatalogModal() {
         setTimeout(() => (copyBtn.textContent = 'Copy Nano Banana Prompt'), 1500);
       });
 
-      card.append(h4, meta, specs, promptBox, copyBtn);
+      card.append(thumb, h4, meta, specs, promptBox, copyBtn);
       grid.appendChild(card);
     }
   }
@@ -793,14 +798,28 @@ document.getElementById('grow-btn')?.addEventListener('click', () => {
 });
 
 function extractStarterFromDay(dayObj) {
-  const blocks = [...dayObj.markdown.matchAll(/```(html|css|js|javascript|liquid)\n([\s\S]*?)```/gi)];
-  const html = blocks.find((b) => /html|liquid/i.test(b[1]))?.[2]?.trim()
-    || `<div class="card">\n  <h2>Day ${dayObj.day}: ${dayObj.title}</h2>\n  <p>Edit this starter and see live results.</p>\n  <button id="btn">Test Action</button>\n</div>`;
-  const css = blocks.find((b) => /css/i.test(b[1]))?.[2]?.trim()
-    || 'body { font-family: system-ui; padding: 20px; background: #f6f4ef; }\n.card { background: #fff; padding: 18px; border-radius: 10px; border: 1px solid #e0dbd0; }\nbutton { background: #008060; color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; }';
-  const js = blocks.find((b) => /js|javascript/i.test(b[1]))?.[2]?.trim()
-    || `document.getElementById("btn")?.addEventListener("click", () => alert("Day ${dayObj.day} tested!"));`;
-  return { html, css, js };
+  const blocks = [...dayObj.markdown.matchAll(/```(html|css|js|javascript)\n([\s\S]*?)```/gi)];
+  const rawHtml = blocks.find((b) => /^html$/i.test(b[1]))?.[2]?.trim();
+  const rawCss = blocks.find((b) => /^css$/i.test(b[1]))?.[2]?.trim();
+  const rawJs = blocks.find((b) => /^(js|javascript)$/i.test(b[1]))?.[2]?.trim();
+
+  if (rawHtml || rawCss || rawJs) {
+    return {
+      html: rawHtml || `<div class="velora-box"><h2>Day ${dayObj.day}: ${dayObj.title}</h2></div>`,
+      css: rawCss || 'body { font-family: system-ui; padding: 20px; background: #f6f4ef; }',
+      js: rawJs || '// Write your JS here',
+      hint: `Focus on ${dayObj.title} and check the browser preview as you edit.`,
+    };
+  }
+
+  /* Lesson-specific interactive starter for non-HTML days (Days 1–7, Liquid, Apps) */
+  const imgUri = getProductImageUri('VELORA Classic Oversized Tee', 'Tops', '#18181b');
+  return {
+    html: `<article class="velora-pdp">\n  <img src="${imgUri}" alt="VELORA Classic Oversized Tee" />\n  <div class="info">\n    <span class="tag">VELORA · Day ${dayObj.day}</span>\n    <h2>VELORA Classic Oversized Tee</h2>\n    <p class="price" id="price">$38.00 <s>$48.00</s></p>\n    <label>Size: <select id="size"><option value="S">S (In Stock: 15)</option><option value="M">M (In Stock: 20)</option><option value="L">L (Low Stock: 3)</option></select></label>\n    <button id="add-btn">Add to Bag</button>\n    <p id="status"></p>\n  </div>\n</article>`,
+    css: `body { font-family: system-ui; padding: 18px; background: #f6f4ef; }\n.velora-pdp { display: flex; gap: 16px; background: #fff; padding: 16px; border-radius: 10px; border: 1px solid #e0dbd0; max-width: 520px; }\n.velora-pdp img { width: 150px; border-radius: 8px; object-fit: cover; }\n.tag { font-size: 11px; color: #008060; font-weight: 700; text-transform: uppercase; }\n.price { font-weight: 700; font-size: 18px; }\n.price s { color: #888; font-weight: 400; font-size: 14px; }\nbutton { margin-top: 10px; background: #008060; color: #fff; border: 0; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }`,
+    js: `const btn = document.getElementById("add-btn");\nconst sizeEl = document.getElementById("size");\nconst statusEl = document.getElementById("status");\nbtn.addEventListener("click", () => {\n  statusEl.textContent = "✓ Added Size " + sizeEl.value + " (SKU: VLR-TEE-BLK-" + sizeEl.value + ") to Bag!";\n});`,
+    hint: `Try adding a Color selector (<select id="color">) and updating the SKU dynamically when Add to Bag is clicked!`,
+  };
 }
 
 function openPlaygroundModal() {
