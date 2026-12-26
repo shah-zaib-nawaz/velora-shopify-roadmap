@@ -855,56 +855,6 @@ mobileNavMount.before(mobileQuick);
 const hashMatch = window.location.hash.match(/^#day-(\d+)$/);
 selectDay(hashMatch ? Number(hashMatch[1]) : 1);
 
-/* 4-Hour Daily Block Timer (40m -> 20m -> 100m -> 40m -> 25m -> 15m) */
-const TIMER_BLOCKS = [
-  { name: 'Learn', mins: 40 },
-  { name: 'Docs', mins: 20 },
-  { name: 'Build', mins: 100 },
-  { name: 'Practice', mins: 40 },
-  { name: 'Debug', mins: 25 },
-  { name: 'Commit', mins: 15 },
-];
-let blockIdx = 0;
-let remainingSec = TIMER_BLOCKS[0].mins * 60;
-let timerId = null;
-
-function renderTimer() {
-  const lbl = document.getElementById('timer-label');
-  const disp = document.getElementById('timer-display');
-  const btn = document.getElementById('timer-toggle');
-  if (!lbl || !disp || !btn) return;
-  lbl.textContent = TIMER_BLOCKS[blockIdx].name;
-  const m = String(Math.floor(remainingSec / 60)).padStart(2, '0');
-  const s = String(remainingSec % 60).padStart(2, '0');
-  disp.textContent = `${m}:${s}`;
-  btn.textContent = timerId ? '⏸' : '▶';
-}
-
-document.getElementById('timer-toggle')?.addEventListener('click', () => {
-  if (timerId) {
-    clearInterval(timerId);
-    timerId = null;
-  } else {
-    timerId = setInterval(() => {
-      if (remainingSec > 0) {
-        remainingSec--;
-      } else {
-        blockIdx = (blockIdx + 1) % TIMER_BLOCKS.length;
-        remainingSec = TIMER_BLOCKS[blockIdx].mins * 60;
-      }
-      renderTimer();
-    }, 1000);
-  }
-  renderTimer();
-});
-
-document.getElementById('timer-next')?.addEventListener('click', () => {
-  blockIdx = (blockIdx + 1) % TIMER_BLOCKS.length;
-  remainingSec = TIMER_BLOCKS[blockIdx].mins * 60;
-  renderTimer();
-});
-renderTimer();
-
 /* Export / Import Progress JSON Backup */
 document.getElementById('export-btn')?.addEventListener('click', () => {
   const backup = {

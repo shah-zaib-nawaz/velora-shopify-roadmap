@@ -599,28 +599,6 @@ body {
   color: var(--muted);
 }
 
-/* 4-Hour Daily Timer Widget */
-.timer-widget {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.25rem 0.55rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  font-size: 0.78rem;
-}
-.timer-label {
-  color: var(--muted);
-  font-weight: 600;
-}
-.timer-display {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  min-width: 44px;
-  text-align: center;
-}
-
 /* Backup & Daily Notes */
 .backup-row {
   display: flex;
