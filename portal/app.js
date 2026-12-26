@@ -888,7 +888,55 @@ function openPlaygroundModal() {
     savePlayground();
     runPreview();
   });
-  toolbar.appendChild(resetBtn);
+
+  const hintBtn = document.createElement('button');
+  hintBtn.type = 'button';
+  hintBtn.className = 'pill-btn';
+  hintBtn.textContent = 'Show Hint';
+
+  const checkBtn = document.createElement('button');
+  checkBtn.type = 'button';
+  checkBtn.className = 'pill-btn primary-pill';
+  checkBtn.textContent = 'Check My Code';
+
+  toolbar.append(resetBtn, hintBtn, checkBtn);
+
+  const hintBox = document.createElement('div');
+  hintBox.className = 'playground-hint';
+  hintBox.hidden = true;
+  hintBox.textContent = `💡 Hint: ${starter.hint || 'Check the lesson instructions and inspect the live preview below.'}`;
+  hintBtn.addEventListener('click', () => {
+    hintBox.hidden = !hintBox.hidden;
+  });
+
+  const consoleBox = document.createElement('div');
+  consoleBox.className = 'playground-console';
+  consoleBox.textContent = '> Console ready. Any console.log() or errors will appear here.';
+
+  function logToConsole(msg) {
+    const line = document.createElement('div');
+    line.textContent = `> ${msg}`;
+    consoleBox.appendChild(line);
+    consoleBox.scrollTop = consoleBox.scrollHeight;
+  }
+
+  checkBtn.addEventListener('click', () => {
+    const htmlLen = htmlBox.value.trim().length;
+    const hasTag = /<[a-z][\s\S]*>/i.test(htmlBox.value);
+    const hasStyle = cssBox.value.trim().length > 10;
+    const hasLogic = jsBox.value.trim().length > 5;
+    if (hasTag && htmlLen > 20 && hasStyle && hasLogic) {
+      logToConsole('✓ PASS: HTML structure, CSS styling, and JS logic detected!');
+    } else {
+      logToConsole('✗ CHECK: Make sure you have valid HTML tags, CSS rules, and JS code.');
+    }
+  });
+
+  window.addEventListener('message', (ev) => {
+    if (ev.data && ev.data.veloraConsole) {
+      logToConsole(ev.data.veloraConsole);
+    }
+  });
 
   function savePlayground() {
     try {
@@ -899,7 +947,16 @@ function openPlaygroundModal() {
   }
 
   function runPreview() {
-    frame.srcdoc = `<!doctype html><html><head><style>${cssBox.value}</style></head><body>${htmlBox.value}<script>${jsBox.value}<\/script></body></html>`;
+    consoleBox.textContent = '> Running preview...';
+    const hook = `<script>
+      (function(){
+        const send = (m) => parent.postMessage({ veloraConsole: String(m) }, '*');
+        const origLog = console.log;
+        console.log = (...args) => { send(args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' ')); origLog.apply(console, args); };
+        window.onerror = (msg) => send('ERROR: ' + msg);
+      })();
+    <\/script>`;
+    frame.srcdoc = `<!doctype html><html><head><style>${cssBox.value}</style>${hook}</head><body>${htmlBox.value}<script>${jsBox.value}<\/script></body></html>`;
   }
 
   htmlBox.addEventListener('input', () => { savePlayground(); runPreview(); });
@@ -907,7 +964,7 @@ function openPlaygroundModal() {
   jsBox.addEventListener('input', () => { savePlayground(); runPreview(); });
   runPreview();
 
-  previewWrap.append(toolbar, frame);
+  previewWrap.append(toolbar, hintBox, frame, consoleBox);
   grid.append(editors, previewWrap);
   extraBody.appendChild(grid);
   if (mobileDrawer.open) mobileDrawer.close();

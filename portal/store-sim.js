@@ -109,6 +109,38 @@ export function renderStoreLab(container, seedProducts = []) {
   header.append(h1, sub);
   container.appendChild(header);
 
+  /* Interactive Guided Tour Bar (Show Me -> Guide Me -> Let Me Try) */
+  const tourBar = document.createElement('div');
+  tourBar.className = 'sim-tour-bar';
+  const tourText = document.createElement('span');
+  const tourBtn = document.createElement('button');
+  tourBtn.type = 'button';
+  tourBtn.className = 'pill-btn primary-pill';
+  tourBtn.textContent = 'Guide Me →';
+  tourBar.append(tourText, tourBtn);
+  container.appendChild(tourBar);
+
+  function updateTourBar() {
+    const a = state.learnerActions;
+    if (a.productsCreated === 0) {
+      tourText.textContent = 'Guided Tour (1/4): Open "Products & Variants" and create 1 VELORA product with SKU, Sizes & Colors.';
+      tourBtn.onclick = () => { activeTab = 'products'; renderNav(); renderMain(); };
+    } else if (a.collectionsCreated + a.inventoryUpdated === 0) {
+      tourText.textContent = 'Guided Tour (2/4): Open "Collections" or "Inventory & SKUs" and add a collection or update stock.';
+      tourBtn.onclick = () => { activeTab = 'inventory'; renderNav(); renderMain(); };
+    } else if (a.themeEdited === 0) {
+      tourText.textContent = 'Guided Tour (3/4): Open "Theme Editor (3-Panel)" and customize the Hero Heading or Button Color.';
+      tourBtn.onclick = () => { activeTab = 'theme'; renderNav(); renderMain(); };
+    } else if (a.testOrdersPlaced === 0 || a.ordersFulfilled === 0) {
+      tourText.textContent = 'Guided Tour (4/4): Open "Live VELORA Storefront", Add to Bag → Complete Order, then fulfill it in Orders!';
+      tourBtn.onclick = () => { activeTab = a.testOrdersPlaced === 0 ? 'storefront' : 'orders'; renderNav(); renderMain(); };
+    } else {
+      tourText.textContent = '🎉 Guided Tour Complete! You built products, updated inventory, customized Horizon, and fulfilled a test order.';
+      tourBtn.textContent = 'View Task Verifier';
+      tourBtn.onclick = () => { activeTab = 'home'; renderNav(); renderMain(); };
+    }
+  }
+
   const shell = document.createElement('div');
   shell.className = 'sim-shell';
   const nav = document.createElement('aside');
@@ -402,6 +434,7 @@ export function renderStoreLab(container, seedProducts = []) {
   }
 
   function renderMain() {
+    updateTourBar();
     main.innerHTML = '';
 
     if (activeTab === 'home') {
@@ -456,7 +489,7 @@ export function renderStoreLab(container, seedProducts = []) {
       main.appendChild(verify);
     } else if (activeTab === 'products') {
       const form = document.createElement('form');
-      form.className = 'sim-form-row';
+      form.className = 'sim-form-row sim-tour-highlight';
       const tIn = document.createElement('input');
       tIn.placeholder = 'Product title (e.g. VELORA Linen Blazer)';
       tIn.required = true;
@@ -538,7 +571,7 @@ export function renderStoreLab(container, seedProducts = []) {
       }
     } else if (activeTab === 'collections') {
       const form = document.createElement('form');
-      form.className = 'sim-form-row';
+      form.className = 'sim-form-row sim-tour-highlight';
       const cIn = document.createElement('input');
       cIn.placeholder = 'New collection name';
       cIn.required = true;
@@ -601,7 +634,7 @@ export function renderStoreLab(container, seedProducts = []) {
       }
     } else if (activeTab === 'discounts') {
       const form = document.createElement('form');
-      form.className = 'sim-form-row';
+      form.className = 'sim-form-row sim-tour-highlight';
       const codeIn = document.createElement('input');
       codeIn.placeholder = 'Code (e.g. SUMMER20)';
       codeIn.required = true;
