@@ -812,13 +812,15 @@ function extractStarterFromDay(dayObj) {
     };
   }
 
-  /* Lesson-specific interactive starter for non-HTML days (Days 1–7, Liquid, Apps) */
+  /* Lesson-specific incomplete interactive starter so learners actually write code to pass tests */
   const imgUri = getProductImageUri('VELORA Classic Oversized Tee', 'Tops', '#18181b');
   return {
-    html: `<article class="velora-pdp">\n  <img src="${imgUri}" alt="VELORA Classic Oversized Tee" />\n  <div class="info">\n    <span class="tag">VELORA · Day ${dayObj.day}</span>\n    <h2>VELORA Classic Oversized Tee</h2>\n    <p class="price" id="price">$38.00 <s>$48.00</s></p>\n    <label>Size: <select id="size"><option value="S">S (In Stock: 15)</option><option value="M">M (In Stock: 20)</option><option value="L">L (Low Stock: 3)</option></select></label>\n    <button id="add-btn">Add to Bag</button>\n    <p id="status"></p>\n  </div>\n</article>`,
+    html: `<article class="velora-pdp">\n  <img src="${imgUri}" alt="VELORA Classic Oversized Tee" />\n  <div class="info">\n    <span class="tag">VELORA · Day ${dayObj.day} Task</span>\n    <h2>VELORA Classic Oversized Tee</h2>\n    <p class="price" id="price">$38.00 <s>$48.00</s></p>\n    <label>Size: <select id="size"><option value="S">S (In Stock: 15)</option><option value="M">M (In Stock: 20)</option><option value="L">L (Low Stock: 3)</option></select></label>\n    <!-- TODO 1: Add a Color selector: <select id="color"><option value="BLK">Black</option><option value="IVR">Ivory</option></select> -->\n    <button id="add-btn">Add to Bag</button>\n    <p id="status"></p>\n  </div>\n</article>`,
     css: `body { font-family: system-ui; padding: 18px; background: #f6f4ef; }\n.velora-pdp { display: flex; gap: 16px; background: #fff; padding: 16px; border-radius: 10px; border: 1px solid #e0dbd0; max-width: 520px; }\n.velora-pdp img { width: 150px; border-radius: 8px; object-fit: cover; }\n.tag { font-size: 11px; color: #008060; font-weight: 700; text-transform: uppercase; }\n.price { font-weight: 700; font-size: 18px; }\n.price s { color: #888; font-weight: 400; font-size: 14px; }\nbutton { margin-top: 10px; background: #008060; color: #fff; border: 0; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }`,
-    js: `const btn = document.getElementById("add-btn");\nconst sizeEl = document.getElementById("size");\nconst statusEl = document.getElementById("status");\nbtn.addEventListener("click", () => {\n  statusEl.textContent = "✓ Added Size " + sizeEl.value + " (SKU: VLR-TEE-BLK-" + sizeEl.value + ") to Bag!";\n});`,
-    hint: `Try adding a Color selector (<select id="color">) and updating the SKU dynamically when Add to Bag is clicked!`,
+    js: `const btn = document.getElementById("add-btn");\nconst sizeEl = document.getElementById("size");\nconst statusEl = document.getElementById("status");\nbtn.addEventListener("click", () => {\n  // TODO 2: Read #color value and print: "Added <COLOR> <SIZE> (SKU: VLR-TEE-<COLOR>-<SIZE>)"\n  statusEl.textContent = "Size " + sizeEl.value;\n});`,
+    solutionHtml: `<article class="velora-pdp">\n  <img src="${imgUri}" alt="VELORA Classic Oversized Tee" />\n  <div class="info">\n    <span class="tag">VELORA · Day ${dayObj.day} Solution</span>\n    <h2>VELORA Classic Oversized Tee</h2>\n    <p class="price" id="price">$38.00 <s>$48.00</s></p>\n    <label>Color: <select id="color"><option value="BLK">Black</option><option value="IVR">Ivory</option></select></label>\n    <label>Size: <select id="size"><option value="S">S (15)</option><option value="M">M (20)</option><option value="L">L (3)</option></select></label>\n    <button id="add-btn">Add to Bag</button>\n    <p id="status"></p>\n  </div>\n</article>`,
+    solutionJs: `const btn = document.getElementById("add-btn");\nconst sizeEl = document.getElementById("size");\nconst colorEl = document.getElementById("color");\nconst statusEl = document.getElementById("status");\nbtn.addEventListener("click", () => {\n  statusEl.textContent = "✓ Added " + colorEl.value + " " + sizeEl.value + " (SKU: VLR-TEE-" + colorEl.value + "-" + sizeEl.value + ")";\n});`,
+    hint: `Add <select id="color"><option value="BLK">Black</option><option value="IVR">Ivory</option></select> in HTML, then read document.getElementById("color").value in JS!`,
   };
 }
 
@@ -899,7 +901,19 @@ function openPlaygroundModal() {
   checkBtn.className = 'pill-btn primary-pill';
   checkBtn.textContent = 'Check My Code';
 
-  toolbar.append(resetBtn, hintBtn, checkBtn);
+  const solBtn = document.createElement('button');
+  solBtn.type = 'button';
+  solBtn.className = 'pill-btn';
+  solBtn.textContent = 'Load Solution';
+  solBtn.addEventListener('click', () => {
+    if (starter.solutionHtml) htmlBox.value = starter.solutionHtml;
+    if (starter.solutionJs) jsBox.value = starter.solutionJs;
+    savePlayground();
+    runPreview();
+    logToConsole('Loaded instructor solution. Click "Check My Code" to verify.');
+  });
+
+  toolbar.append(resetBtn, hintBtn, checkBtn, solBtn);
 
   const hintBox = document.createElement('div');
   hintBox.className = 'playground-hint';
@@ -911,7 +925,7 @@ function openPlaygroundModal() {
 
   const consoleBox = document.createElement('div');
   consoleBox.className = 'playground-console';
-  consoleBox.textContent = '> Console ready. Any console.log() or errors will appear here.';
+  consoleBox.textContent = '> Console ready. Complete the TODOs and click "Check My Code".';
 
   function logToConsole(msg) {
     const line = document.createElement('div');
@@ -921,15 +935,22 @@ function openPlaygroundModal() {
   }
 
   checkBtn.addEventListener('click', () => {
-    const htmlLen = htmlBox.value.trim().length;
-    const hasTag = /<[a-z][\s\S]*>/i.test(htmlBox.value);
-    const hasStyle = cssBox.value.trim().length > 10;
-    const hasLogic = jsBox.value.trim().length > 5;
-    if (hasTag && htmlLen > 20 && hasStyle && hasLogic) {
-      logToConsole('✓ PASS: HTML structure, CSS styling, and JS logic detected!');
-    } else {
-      logToConsole('✗ CHECK: Make sure you have valid HTML tags, CSS rules, and JS code.');
+    consoleBox.textContent = '';
+    const tests = [
+      ['HTML contains valid element tags', /<[a-z][\s\S]*>/i.test(htmlBox.value), 'Add valid HTML tags inside the HTML box.'],
+      ['No unfinished TODO comments left in JS', !/TODO\s*\d*:/i.test(jsBox.value), 'Replace the TODO comment in JS with working code.'],
+      ['CSS has styling rules (> 20 chars)', cssBox.value.trim().length > 20, 'Add CSS styling rules in the CSS box.'],
+    ];
+    if (starter.solutionHtml) {
+      tests.push(['Added <select id="color"> in HTML', /id\s*=\s*["']color["']/i.test(htmlBox.value), 'Missing <select id="color"> in HTML.']);
+      tests.push(['JS reads color element/value', /color/i.test(jsBox.value) && /getElementById|querySelector/i.test(jsBox.value), 'Read #color in JS using document.getElementById("color").']);
     }
+    let passed = 0;
+    for (const [name, ok, failMsg] of tests) {
+      if (ok) passed++;
+      logToConsole(`${ok ? '✓ PASS' : '✗ FAIL'}: ${name}${ok ? '' : ' — ' + failMsg}`);
+    }
+    logToConsole(`Result: ${passed}/${tests.length} tests passed.`);
   });
 
   window.addEventListener('message', (ev) => {

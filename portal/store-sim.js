@@ -325,7 +325,7 @@ export function renderStoreLab(container, seedProducts = []) {
       sf.appendChild(drawer);
     }
 
-    /* Product Detail View (PDP) OR Storefront Home + Collection Grid */
+    /* Product Detail View (PDP) with Clickable Color Swatches, Size Pills, Quantity & Variant Image */
     if (selectedProduct) {
       const back = document.createElement('button');
       back.type = 'button';
@@ -335,32 +335,117 @@ export function renderStoreLab(container, seedProducts = []) {
       sf.appendChild(back);
 
       const pdp = document.createElement('div');
-      pdp.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#fff;padding:12px;border-radius:8px;border:1px solid #e5e2dc;';
+      pdp.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#fff;padding:14px;border-radius:8px;border:1px solid #e5e2dc;';
+
+      const colors = selectedProduct.colors?.length ? selectedProduct.colors : ['Black', 'Ivory'];
+      const sizes = selectedProduct.sizes?.length ? selectedProduct.sizes : ['S', 'M', 'L'];
+      let chosenColor = colors[0];
+      let chosenSize = sizes[0];
+      let chosenQty = 1;
+
       const img = document.createElement('img');
-      img.src = selectedProduct.image;
+      img.src = selectedProduct.image || getProductImageUri(selectedProduct.title, selectedProduct.category, colorToHex(chosenColor));
       img.alt = selectedProduct.title;
       img.style.cssText = 'width:100%;border-radius:6px;aspect-ratio:3/4;object-fit:cover;';
 
       const info = document.createElement('div');
-      let chosenSize = selectedProduct.sizes?.[0] || 'M';
-      let chosenColor = selectedProduct.colors?.[0] || 'Black';
-      info.innerHTML = `<h3 style="margin:0 0 6px;">${selectedProduct.title}</h3><div style="font-weight:700;margin-bottom:6px;">$${Number(selectedProduct.price).toFixed(2)}</div><p style="font-size:12px;color:#555;">${selectedProduct.description || ''}</p>`;
+      const titleEl = document.createElement('h3');
+      titleEl.style.margin = '0 0 6px';
+      titleEl.textContent = selectedProduct.title;
+
+      const priceEl = document.createElement('div');
+      priceEl.style.cssText = 'font-weight:700;font-size:16px;margin-bottom:6px;';
+      priceEl.textContent = `$${Number(selectedProduct.price).toFixed(2)}`;
+      if (selectedProduct.compareAtPrice) {
+        const comp = document.createElement('s');
+        comp.style.cssText = 'margin-left:8px;color:#888;font-weight:400;font-size:13px;';
+        comp.textContent = `$${Number(selectedProduct.compareAtPrice).toFixed(2)}`;
+        priceEl.appendChild(comp);
+      }
+
+      const skuStockEl = document.createElement('div');
+      skuStockEl.style.cssText = 'font-size:12px;margin-bottom:10px;color:#555;';
+
+      const colorLbl = document.createElement('div');
+      colorLbl.style.cssText = 'font-size:12px;font-weight:600;margin-bottom:4px;';
+      const swatchRow = document.createElement('div');
+      swatchRow.style.cssText = 'display:flex;gap:8px;margin-bottom:10px;';
+
+      const sizeLbl = document.createElement('div');
+      sizeLbl.style.cssText = 'font-size:12px;font-weight:600;margin-bottom:4px;';
+      const sizeRow = document.createElement('div');
+      sizeRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;';
+
+      function refreshPdpSelection() {
+        const sku = `${selectedProduct.skuPrefix || 'VLR'}-${chosenColor.slice(0, 3).toUpperCase()}-${chosenSize}`;
+        const stockTxt = selectedProduct.stock === 0 ? 'Sold Out' : selectedProduct.stock <= 5 ? `Only ${selectedProduct.stock} left` : `In Stock (${selectedProduct.stock})`;
+        skuStockEl.textContent = `SKU: ${sku} · ${stockTxt}`;
+        colorLbl.textContent = `Color: ${chosenColor}`;
+        sizeLbl.textContent = `Size: ${chosenSize}`;
+        if (!selectedProduct.customImage) {
+          img.src = getProductImageUri(selectedProduct.title, selectedProduct.category, colorToHex(chosenColor));
+        }
+
+        swatchRow.innerHTML = '';
+        for (const c of colors) {
+          const sw = document.createElement('button');
+          sw.type = 'button';
+          sw.title = c;
+          sw.ariaLabel = `Color ${c}`;
+          sw.style.cssText = `width:24px;height:24px;border-radius:999px;cursor:pointer;background:${colorToHex(c)};border:${c === chosenColor ? '2px solid #008060' : '1px solid #ccc'};outline:${c === chosenColor ? '2px solid #fff' : 'none'};outline-offset:-3px;`;
+          sw.addEventListener('click', () => { chosenColor = c; refreshPdpSelection(); });
+          swatchRow.appendChild(sw);
+        }
+
+        sizeRow.innerHTML = '';
+        for (const s of sizes) {
+          const sb = document.createElement('button');
+          sb.type = 'button';
+          sb.textContent = s;
+          sb.disabled = selectedProduct.stock === 0;
+          sb.style.cssText = `padding:5px 11px;border-radius:6px;font-size:12px;cursor:pointer;border:1px solid ${s === chosenSize ? '#111' : '#ccc'};background:${s === chosenSize ? '#111' : '#fff'};color:${s === chosenSize ? '#fff' : '#111'};opacity:${selectedProduct.stock === 0 ? '0.45' : '1'};`;
+          sb.addEventListener('click', () => { chosenSize = s; refreshPdpSelection(); });
+          sizeRow.appendChild(sb);
+        }
+      }
+      refreshPdpSelection();
+
+      const qtyRow = document.createElement('div');
+      qtyRow.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;';
+      const qMinus = document.createElement('button');
+      qMinus.type = 'button';
+      qMinus.textContent = '−';
+      qMinus.style.cssText = 'width:26px;height:26px;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;';
+      const qVal = document.createElement('span');
+      qVal.textContent = '1';
+      const qPlus = document.createElement('button');
+      qPlus.type = 'button';
+      qPlus.textContent = '+';
+      qPlus.style.cssText = 'width:26px;height:26px;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;';
+      qMinus.addEventListener('click', () => { chosenQty = Math.max(1, chosenQty - 1); qVal.textContent = String(chosenQty); });
+      qPlus.addEventListener('click', () => { chosenQty = Math.min(Math.max(1, selectedProduct.stock), chosenQty + 1); qVal.textContent = String(chosenQty); });
+      qtyRow.append(document.createTextNode('Qty:'), qMinus, qVal, qPlus);
+
+      const desc = document.createElement('p');
+      desc.style.cssText = 'font-size:12px;color:#555;margin:0 0 8px;';
+      desc.textContent = selectedProduct.description || '';
 
       const addPdp = document.createElement('button');
       addPdp.type = 'button';
       addPdp.textContent = selectedProduct.stock === 0 ? 'Sold Out' : 'Add to Bag';
       addPdp.disabled = selectedProduct.stock === 0;
-      addPdp.style.cssText = `margin-top:10px;width:100%;padding:9px;border:0;border-radius:6px;color:#fff;font-weight:600;cursor:pointer;background:${selectedProduct.stock === 0 ? '#9ca3af' : state.theme.accentColor};`;
+      addPdp.style.cssText = `width:100%;padding:9px;border:0;border-radius:6px;color:#fff;font-weight:600;cursor:pointer;background:${selectedProduct.stock === 0 ? '#9ca3af' : state.theme.accentColor};`;
       addPdp.addEventListener('click', () => {
         const key = `${selectedProduct.id}-${chosenSize}-${chosenColor}`;
         const existing = state.cart.find((c) => c.key === key);
-        if (existing) existing.qty += 1;
-        else state.cart.push({ key, id: selectedProduct.id, title: selectedProduct.title, price: Number(selectedProduct.price), size: chosenSize, color: chosenColor, qty: 1 });
+        if (existing) existing.qty += chosenQty;
+        else state.cart.push({ key, id: selectedProduct.id, title: selectedProduct.title, price: Number(selectedProduct.price), size: chosenSize, color: chosenColor, qty: chosenQty });
         cartOpen = true;
         saveSimStore(state);
         renderMain();
       });
-      info.appendChild(addPdp);
+
+      info.append(titleEl, priceEl, skuStockEl, colorLbl, swatchRow, sizeLbl, sizeRow, qtyRow, desc, addPdp);
       pdp.append(img, info);
       sf.appendChild(pdp);
     } else {
@@ -472,16 +557,16 @@ export function renderStoreLab(container, seedProducts = []) {
       btn.addEventListener('click', () => {
         const a = state.learnerActions;
         const checks = [
-          [`Day 2: Created at least 1 new product with SKU & variants (done: ${a.productsCreated})`, a.productsCreated >= 1 && a.variantsConfigured >= 1],
-          [`Day 3: Created a new collection or updated inventory (done: ${a.collectionsCreated + a.inventoryUpdated})`, (a.collectionsCreated + a.inventoryUpdated) >= 1],
-          [`Day 5–6: Customized Horizon Theme Editor (done: ${a.themeEdited})`, a.themeEdited >= 1],
-          [`Day 6: Created a discount & placed + fulfilled a test order (orders: ${a.testOrdersPlaced}, fulfilled: ${a.ordersFulfilled})`, a.testOrdersPlaced >= 1 && a.ordersFulfilled >= 1],
+          [`Beginner — Create 1 new product with SKU & variants (${a.productsCreated}/1)`, a.productsCreated >= 1 && a.variantsConfigured >= 1],
+          [`Intermediate — Create 5 new products with variants (${a.productsCreated}/5)`, a.productsCreated >= 5 && a.variantsConfigured >= 5],
+          [`Complete (Day 2 Goal) — Create all 15 new products (${a.productsCreated}/15)`, a.productsCreated >= 15],
+          [`Advanced — Customize Horizon Theme + Place & Fulfill a Test Order`, a.themeEdited >= 1 && a.testOrdersPlaced >= 1 && a.ordersFulfilled >= 1],
         ];
         res.innerHTML = '';
         for (const [label, ok] of checks) {
           const d = document.createElement('div');
-          d.textContent = `${ok ? '✓' : '✗'} ${label}`;
-          d.style.color = ok ? 'var(--success)' : '#ef4444';
+          d.textContent = `${ok ? '✓' : '○'} ${label}`;
+          d.style.color = ok ? 'var(--success)' : 'var(--muted)';
           res.appendChild(d);
         }
       });
