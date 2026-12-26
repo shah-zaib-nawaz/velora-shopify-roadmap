@@ -672,6 +672,82 @@ body {
   color: var(--muted);
 }
 
+/* Bookmark Button */
+.lesson-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.bookmark-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bookmark-btn.saved {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+
+/* Live Code Playground */
+.playground-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+@media (max-width: 780px) {
+  .playground-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.playground-editors {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.playground-editors label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.playground-editors textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+.playground-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.playground-toolbar {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.playground-frame {
+  width: 100%;
+  height: 390px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #ffffff;
+  margin: 0 auto;
+  transition: width 0.2s ease;
+}
+
 .lesson-article blockquote {
   margin: 1rem 0;
   padding: 0.75rem 1rem;

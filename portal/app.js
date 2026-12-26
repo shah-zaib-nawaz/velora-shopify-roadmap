@@ -1,6 +1,7 @@
 const DATA = window.VELORA_CURRICULUM;
 const COMPLETED_KEY = 'velora_completed_days_v1';
 const CHECKLIST_KEY = 'velora_checklist_v1';
+const BOOKMARKS_KEY = 'velora_bookmarks_v1';
 const NOTES_KEY = 'velora_daily_notes_v1';
 const THEME_KEY = 'velora-color-scheme';
 
@@ -22,6 +23,7 @@ function saveSet(key, set) {
 
 let completedDays = loadSet(COMPLETED_KEY);
 let checkedItems = loadSet(CHECKLIST_KEY);
+let bookmarkedDays = loadSet(BOOKMARKS_KEY);
 
 /* Safe inline markdown renderer supporting nested **bold with `code`** and links */
 function appendInline(parent, text) {
@@ -342,6 +344,11 @@ function renderSidebar(targetEl) {
         const label = document.createElement('span');
         label.textContent = `Day ${d.day}: ${d.title}`;
         btn.appendChild(label);
+        if (bookmarkedDays.has(d.day)) {
+          const star = document.createElement('span');
+          star.textContent = '★';
+          btn.appendChild(star);
+        }
         if (completedDays.has(d.day)) {
           const dot = document.createElement('span');
           dot.className = 'day-done-dot';
@@ -535,9 +542,22 @@ function selectDay(dayNum) {
     b.textContent = txt;
     badges.appendChild(b);
   }
+  const headerRow = document.createElement('div');
+  headerRow.className = 'lesson-header-row';
   const h1 = document.createElement('h1');
   h1.textContent = `Day ${dayObj.day} — ${dayObj.title}`;
-  header.append(badges, h1);
+  const bmBtn = document.createElement('button');
+  bmBtn.type = 'button';
+  bmBtn.className = `bookmark-btn${bookmarkedDays.has(dayObj.day) ? ' saved' : ''}`;
+  bmBtn.textContent = bookmarkedDays.has(dayObj.day) ? '★ Bookmarked' : '☆ Bookmark';
+  bmBtn.addEventListener('click', () => {
+    if (bookmarkedDays.has(dayObj.day)) bookmarkedDays.delete(dayObj.day);
+    else bookmarkedDays.add(dayObj.day);
+    saveSet(BOOKMARKS_KEY, bookmarkedDays);
+    selectDay(dayObj.day);
+  });
+  headerRow.append(h1, bmBtn);
+  header.append(badges, headerRow);
   article.appendChild(header);
 
   renderMarkdownInto(article, dayObj.markdown, dayObj.day);
@@ -674,6 +694,79 @@ document.getElementById('complete-day-btn').addEventListener('click', () => {
   saveSet(COMPLETED_KEY, completedDays);
   selectDay(currentDayNum);
 });
+
+/* Continue Learning & Live Code Playground */
+document.getElementById('continue-btn')?.addEventListener('click', () => {
+  const next = allDays.find((d) => !completedDays.has(d.day)) || allDays[0];
+  selectDay(next.day);
+});
+
+function openPlaygroundModal() {
+  const extraModal = document.getElementById('extra-modal');
+  const extraTitle = document.getElementById('extra-modal-title');
+  const extraBody = document.getElementById('extra-modal-body');
+
+  extraTitle.textContent = 'VELORA Live Code Playground (HTML / CSS / JS)';
+  extraBody.innerHTML = '';
+
+  const grid = document.createElement('div');
+  grid.className = 'playground-grid';
+
+  const editors = document.createElement('div');
+  editors.className = 'playground-editors';
+
+  const htmlLbl = document.createElement('label');
+  htmlLbl.textContent = 'HTML';
+  const htmlBox = document.createElement('textarea');
+  htmlBox.value = '<div class="card">\n  <h2>VELORA Oversized Tee</h2>\n  <p>$38.00 · 280gsm Organic Cotton</p>\n  <button id="btn">Add to Bag</button>\n</div>';
+
+  const cssLbl = document.createElement('label');
+  cssLbl.textContent = 'CSS';
+  const cssBox = document.createElement('textarea');
+  cssBox.value = 'body { font-family: system-ui; padding: 20px; background: #f6f4ef; }\n.card { background: #fff; padding: 18px; border-radius: 10px; border: 1px solid #e0dbd0; }\nbutton { background: #111; color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; }';
+
+  const jsLbl = document.createElement('label');
+  jsLbl.textContent = 'JavaScript';
+  const jsBox = document.createElement('textarea');
+  jsBox.value = 'document.getElementById("btn").addEventListener("click", () => alert("Added to VELORA Bag!"));';
+
+  editors.append(htmlLbl, htmlBox, cssLbl, cssBox, jsLbl, jsBox);
+
+  const previewWrap = document.createElement('div');
+  previewWrap.className = 'playground-preview-wrap';
+  const toolbar = document.createElement('div');
+  toolbar.className = 'playground-toolbar';
+
+  const frame = document.createElement('iframe');
+  frame.className = 'playground-frame';
+  frame.setAttribute('sandbox', 'allow-scripts allow-modals');
+
+  for (const [label, width] of [['Desktop (100%)', '100%'], ['Tablet (768px)', '768px'], ['Mobile (375px)', '375px']]) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill-btn';
+    b.textContent = label;
+    b.addEventListener('click', () => (frame.style.width = width));
+    toolbar.appendChild(b);
+  }
+
+  function runPreview() {
+    frame.srcdoc = `<!doctype html><html><head><style>${cssBox.value}</style></head><body>${htmlBox.value}<script>${jsBox.value}<\/script></body></html>`;
+  }
+
+  htmlBox.addEventListener('input', runPreview);
+  cssBox.addEventListener('input', runPreview);
+  jsBox.addEventListener('input', runPreview);
+  runPreview();
+
+  previewWrap.append(toolbar, frame);
+  grid.append(editors, previewWrap);
+  extraBody.appendChild(grid);
+  if (mobileDrawer.open) mobileDrawer.close();
+  extraModal.showModal();
+}
+
+document.getElementById('playground-btn')?.addEventListener('click', openPlaygroundModal);
 
 /* Dashboard & Catalog triggers */
 document.getElementById('dashboard-btn').addEventListener('click', showDashboard);
